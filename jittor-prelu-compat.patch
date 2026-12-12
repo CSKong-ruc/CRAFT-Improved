@@ -1,0 +1,11 @@
+--- a/jittor_geometric/nn/dense/MLP.py
++++ b/jittor_geometric/nn/dense/MLP.py
+@@ -42,7 +42,7 @@
+     
+ def get_activation(act_type, pinit=0.15):
+     if act_type == 'PReLU':
+-        return jt.nn.PReLU(init=pinit)
++        return jt.nn.PReLU(1, pinit)
+     elif act_type == 'ReLU':
+         return jt.nn.ReLU()
+     elif act_type == 'LeakyReLU':

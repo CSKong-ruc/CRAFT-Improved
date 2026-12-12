@@ -1,0 +1,26 @@
+# Local dependencies, third-party checkout and datasets
+/env/
+/.venv/
+/cuda/
+/JittorGeometric*/
+/data/
+/runs/
+/pilot-runs/
+/logs/
+/results.csv
+*.log
+*.npy
+*.npz
+*.pkl
+!improved/exp01/*/head.pkl
+/improved/exp*/
+!/improved/exp01/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+.vscode/
+.idea/
+*.pem
+*.key
+*.part
