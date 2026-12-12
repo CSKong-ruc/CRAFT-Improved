@@ -2,6 +2,31 @@
 
 这个目录可以直接放到已有的 `craft-reproduction/` 下。它与原版共用 `reproduce.py`、`JittorGeometric/`、`run-python.sh`、`env/`、`data/` 和 `runs/<数据集>-seed<编号>/`。原版每组的 `best.pkl` 和 `metrics.json` 都需要保留。增量包包含 12 个新增小模型和各自选出的配置，不含数据集、原 CRAFT 权重和 CUDA 环境。
 
+## 代码导读
+
+读一次预测时，先打开 [predict.py](predict.py) 的 `Predictor.score`。同一行代表一次查询，同一列始终代表同一个候选。下面用 `B` 表示查询数，`C` 表示每条查询的候选数，`K` 表示历史窗口长度。
+
+| 想弄清的问题 | 入口 | 输入和输出 |
+|---|---|---|
+| 节点编号和负例从哪里来 | [prepare.py](prepare.py) · `Data.candidates` | 划分内的位置映射到全局行号，返回源节点、时间和候选矩阵 `[B, C]` |
+| 模型能读取哪些事件 | [temporal.py](temporal.py) · `source_history` | 每条查询得到一组 `[B, K]` 的邻居编号及对应时间戳，右侧补零 |
+| 每个候选的结构特征怎么算 | [features.py](features.py) · `StructuralIndex.extract` | 输出特征 `[B, C, 18]` 和最近活跃时间 `[B, C]` |
+| 哪些参数参与训练 | [ranker.py](ranker.py) · `fit`、`_listwise_loss` | 每行 1 个正例和 32 个负例，梯度只更新 `GraphHead` |
+| 两种分数怎样合并 | [scoring.py](scoring.py) · `craft_scores`、`head_scores`、`fuse` | 两张 `[B, C]` 分数表按相同列相加，结构分数先乘 α |
+| 怎么选参、做消融 | [evaluate.py](evaluate.py) · `tune`、`_select_settings`、`test` | 验证得到 4 × 9 的 MRR 表，固定参数后计算五组测试指标 |
+
+### 顺着一次查询检查特征
+
+1. [`TemporalIndex.before`](../reproduce.py) 和 [`_left`](features.py) 都把时间大于或等于查询时刻的记录排除。采样窗口只影响时序分支，结构分支独立查询原始历史。
+2. [`_batch`](features.py) 对每个源节点调用一次 `_mark_paths`，该行所有候选共用标记。`_write_activity` 写入第 1–8 列，源端活跃度与直接关系占第 9–13 列，`_write_matches` 写入第 14–18 列。列号从 1 开始，对应文件顶部的 `FEATURES`。
+3. 候选侧按匹配记录计数。如果同一评分者经两部历史电影被标记，但只给候选电影打过一次分，匹配数为 1，两部历史电影的贡献都计入强度。可对照 [test_graph.py](test_graph.py) 的重复匹配测试。
+
+### 三个容易混淆的约定
+
+- `Predictor.query` 接收原始数据集编号，只转换一次。批量接口 `score` 接收内部编号，0 留给填充。
+- 正例在第 0 列的约定只用于构造带标签的样本、损失和评测。预测时可以打乱候选顺序，返回的分数随候选一起移动。
+- `selection.json` 的 `chosen` 是验证表的行号。第 0 行保留原采样和注意力，第 0 列关闭结构分支。看首行、首列和全表的最优项，就能分别复核三种选参范围。
+
 ## 运行方法
 
 从仓库根目录运行。以下示例选用 1 号 GPU，按实际空闲情况设置。
@@ -19,6 +44,7 @@ env/bin/python improved/summarize.py improved/exp01
 # 检查历史截断、采样、注意力和候选顺序
 bash run-python.sh improved/test_graph.py
 bash run-python.sh improved/test_temporal.py
+bash run-python.sh improved/test_scoring.py
 bash run-python.sh improved/predict.py --dataset GoogleLocal --seed 0 --check
 ```
 

@@ -6,6 +6,15 @@
 
 [环境与数据准备](SETUP.md) · [模型与运行说明](improved/README.md) · [消融实验与开销](improved/RESULTS.md) · [逐次结果](improved/exp01/detail.csv)
 
+## 从哪里读代码
+
+从 [`Predictor.score`](improved/predict.py) 开始。这段函数按同一批候选提取特征、计算两路分数，再调用 [`fuse`](improved/scoring.py) 相加。想知道某个候选为什么排得更靠前，可以沿下面两条路径分别看。
+
+- **时序分支**　[`source_history`](improved/temporal.py) 决定哪些交互进入窗口，`TemporalCRAFT.get_attention_mask` 再按时间间隔修改注意力。
+- **结构分支**　[`StructuralIndex.extract`](improved/features.py) 提取 18 维特征，[`GraphHead`](improved/ranker.py) 用同一套参数给每个候选打分。
+
+训练、验证和测试的调用顺序及关键张量形状见[代码导读](improved/README.md#代码导读)。
+
 ## 方法
 
 保留训练好的 CRAFT 权重，用一个小型神经网络为每个候选节点计算额外分数，再将两项加权相加。
