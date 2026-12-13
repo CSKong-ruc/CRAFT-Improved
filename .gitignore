@@ -13,8 +13,10 @@
 *.npz
 *.pkl
 !improved/exp01/*/head.pkl
+!improved/exp02-neg1/*/head.pkl
 /improved/exp*/
 !/improved/exp01/
+!/improved/exp02-neg1/
 __pycache__/
 *.py[cod]
 .env

@@ -41,8 +41,10 @@ def _candidate_pool(data, train_rows):
     return np.unique(np.concatenate([data.src[train_rows], destinations]))
 
 
-def _sample_candidates(rng, pool, targets, other_positives):
-    """将正例放在第 0 列，其余列有放回抽样，排除同源同时刻的所有正例。"""
+def _sample_candidates(rng, pool, targets, other_positives, train_negatives=TRAIN_NEGATIVES):
+    """按原 32 负例实验的随机序列取样，只向后续计算传递指定数量的负例。"""
+    if train_negatives not in (1, TRAIN_NEGATIVES):
+        raise ValueError(f"Expected 1 or {TRAIN_NEGATIVES} training negatives")
     # 先抽满所有列再覆盖第 0 列，保持与已完成实验相同的随机数消耗顺序。
     candidates = rng.choice(pool, (len(targets), 1 + TRAIN_NEGATIVES))
     candidates[:, 0] = targets
@@ -56,10 +58,14 @@ def _sample_candidates(rng, pool, targets, other_positives):
             continue
         while (invalid := np.isin(negatives[row], positives)).any():
             negatives[row, invalid] = rng.choice(pool, int(invalid.sum()))
+    # 先完成原实验的同刻正例过滤，再截取第一列有效负例，保证逐行配对。
+    # 1:1 时只有两列进入特征提取、模型和损失。复制使两种设置都按行连续存储。
+    if train_negatives == 1:
+        return candidates[:, :2].copy()
     return candidates
 
 
-def train_examples(data, count, seed=TRAIN_QUERY_SEED):
+def train_examples(data, count, seed=TRAIN_QUERY_SEED, train_negatives=TRAIN_NEGATIVES):
     """固定训练查询和候选，便于不同模型种子复用同一批样本。"""
     rng = np.random.default_rng(seed)
     train_rows = data.groups[0]
@@ -72,7 +78,9 @@ def train_examples(data, count, seed=TRAIN_QUERY_SEED):
 
     # 同时刻的标签仅用于过滤负例。结构特征只读取查询时间之前的交互。
     other_positives = data.history.other_positives(sources, times)
-    candidates = _sample_candidates(rng, pool, data.dst[rows], other_positives)
+    candidates = _sample_candidates(
+        rng, pool, data.dst[rows], other_positives, train_negatives=train_negatives,
+    )
     features, _ = data.index.extract(sources, times, candidates)
     if not np.isfinite(features).all():
         raise RuntimeError("Non-finite training features")
@@ -81,6 +89,7 @@ def train_examples(data, count, seed=TRAIN_QUERY_SEED):
 
 def _listwise_loss(scores):
     """对每行候选计算交叉熵，真实目标在第 0 列，列号不作为网络输入。"""
+    # 仅有一正一负时，交叉熵等于 log(1 + exp(负例分数 - 正例分数))，即 BPR 损失。
     # 每行先减去最大值，避免指数溢出，同时保持 softmax 概率不变。
     centered = scores - scores.max(dim=1, keepdims=True).stop_grad()
     log_normalizer = jt.log(jt.exp(centered).sum(dim=1))

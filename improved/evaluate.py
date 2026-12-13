@@ -178,6 +178,7 @@ def run(args, data, seed):
         "eval_peak_mib": gpu.peak_mib,
         "base_metrics": str(original / "metrics.json"),
         "candidate_count": CANDIDATE_COUNT,
+        "train_negatives": head["negatives"],
         "jittor": jt.__version__,
         **choice,
         **scores,

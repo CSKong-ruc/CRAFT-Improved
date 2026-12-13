@@ -10,7 +10,7 @@ import numpy as np
 
 import reproduce as base
 from features import FEATURES, StructuralIndex
-from ranker import TRAIN_EPOCHS, TRAIN_QUERY_SEED, fit, train_examples
+from ranker import TRAIN_EPOCHS, TRAIN_NEGATIVES, TRAIN_QUERY_SEED, fit, train_examples
 
 TRAIN, VALIDATION, TEST = range(3)
 CANDIDATE_COUNT = 1 + base.EVAL_NEGATIVES
@@ -67,14 +67,16 @@ def options(description=__doc__):
     return parser
 
 
-def _extract_training_features(data, count):
+def _extract_training_features(data, count, train_negatives=TRAIN_NEGATIVES):
     # 先用四条记录触发 Numba 编译，避免把首次编译计入特征提取时间。
     warmup = data.groups[TRAIN][-4:]
     targets = data.dst[warmup].reshape(-1, 1).copy()
     data.index.extract(data.src[warmup], data.t[warmup], targets)
 
     start = perf_counter()
-    features = train_examples(data, count)
+    features = train_examples(data, count, train_negatives=train_negatives)
+    if features.shape != (count, 1 + train_negatives, len(FEATURES)):
+        raise ValueError(f"Unexpected training feature shape: {features.shape}")
     return features, perf_counter() - start
 
 
@@ -91,6 +93,7 @@ def _train_seed(args, seed, features, feature_seconds):
         "epochs": args.epochs,
         "query_seed": TRAIN_QUERY_SEED,
         "negatives": features.shape[1] - 1,
+        "sampling_policy": "first_valid_of_32" if features.shape[1] == 2 else "all_32",
         "graph_features": FEATURES,
         "feature_seconds": feature_seconds,
         "head_seconds": runtime,
@@ -105,6 +108,10 @@ def _train_seed(args, seed, features, feature_seconds):
 def main():
     parser = options()
     parser.add_argument("--train-count", type=int, default=65_536)
+    parser.add_argument(
+        "--train-negatives", type=int, choices=(1, TRAIN_NEGATIVES), default=TRAIN_NEGATIVES,
+        help="每条训练查询使用的负例数，默认 32。验证和测试仍使用 100 个负例。",
+    )
     parser.add_argument("--epochs", type=int, default=TRAIN_EPOCHS)
     args = parser.parse_args()
     if args.train_count < 1 or args.epochs < 1:
@@ -113,7 +120,7 @@ def main():
     jt.flags.use_cuda = 1
     data = Data(args.dataset)
     print("Data ready", args.dataset, flush=True)
-    features, seconds = _extract_training_features(data, args.train_count)
+    features, seconds = _extract_training_features(data, args.train_count, args.train_negatives)
     print(f"Head training sample {features.shape}, extraction {seconds:.3f}s", flush=True)
     for seed in args.seeds:
         _train_seed(args, seed, features, seconds)

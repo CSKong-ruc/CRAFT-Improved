@@ -2,9 +2,9 @@
 
 用 Jittor 和 JittorGeometric 改进时序图交互预测。给定源节点、查询时间和 101 个候选节点，模型根据此前发生的交互对候选节点排序。
 
-在 TGB-Seq 的四个数据集上，**平均测试 MRR 从 0.55735 提升到 0.64391**。四个数据集各运行三个随机种子，12 组配对实验均有提升。
+在 TGB-Seq 的四个数据集上，原版 CRAFT 的平均测试 MRR 为 **0.55735**。结构分支训练时，每个正例配 1 个负例得到 **0.64143**，配 32 个负例得到 **0.64391**。两种训练方式在四个数据集、三个随机种子上都超过了同种子的原版 CRAFT。测试统一使用 1 个正例和 100 个负例。
 
-[环境与数据准备](SETUP.md) · [模型与运行说明](improved/README.md) · [消融实验与开销](improved/RESULTS.md) · [逐次结果](improved/exp01/detail.csv)
+[环境与数据准备](SETUP.md) · [模型与运行说明](improved/README.md) · [32 负例消融实验](improved/RESULTS.md) · [训练负例对照](improved/NEGATIVES.md) · [逐种子结果](improved/exp02-neg1/comparison.csv)
 
 ## 从哪里读代码
 
@@ -27,14 +27,15 @@
 
 每行是种子 0、1、2 的平均 MRR。每个模型使用相同的官方测试查询和负样本。历史特征只使用严格早于查询时刻的交互。时间衰减、采样方式和融合权重在固定抽取的 16,384 条验证查询上选择，测试覆盖全部官方测试查询。
 
-| 数据集 | 测试查询数 | CRAFT 基线 | 改进模型 | 相对提升 |
+| 数据集 | 测试查询数 | CRAFT 基线 | 改进模型（1 负例） | 改进模型（32 负例） |
 |---|---:|---:|---:|---:|
-| GoogleLocal | 43,546 | 0.62988 | 0.67766 | 7.59% |
-| ML-20M | 129,291 | 0.36918 | 0.45499 | 23.24% |
-| YouTube | 232,865 | 0.59330 | 0.69641 | 17.38% |
-| Flickr | 609,679 | 0.63705 | 0.74659 | 17.20% |
+| GoogleLocal | 43,546 | 0.62988 | 0.67516 | 0.67766 |
+| ML-20M | 129,291 | 0.36918 | 0.45452 | 0.45499 |
+| YouTube | 232,865 | 0.59330 | 0.69337 | 0.69641 |
+| Flickr | 609,679 | 0.63705 | 0.74268 | 0.74659 |
+| 四个数据集等权平均 | — | **0.55735** | **0.64143** | **0.64391** |
 
-主要增益来自图结构打分。保留原始注意力和采样方式、只加入结构网络时，四个数据集的平均 MRR 提升了 0.08395。额外的图查询也增加了推理开销，例如 Flickr 完整测试的平均推理时间从 18.66 秒增加到 52.22 秒。两组时间来自不同运行，会受服务器负载影响。
+保留原始注意力和采样方式、只加入结构网络时，1 负例组和 32 负例组的平均 MRR 分别提升 0.08146 和 0.08395。两组测试时都需要为 101 个候选提取结构特征。例如，Flickr 上原版完整测试平均用时 18.66 秒，两种改进模型均约 52 秒。运行时间会受共享服务器负载影响。
 
 ## 快速复现
 
@@ -42,16 +43,19 @@
 
 ```bash
 python improved/summarize.py improved/exp01
+python improved/compare_negatives.py improved/exp01 improved/exp02-neg1
 ```
 
-仓库包含 12 组新增网络权重和验证集选出的配置。运行模型还需要 TGB-Seq 数据、JittorGeometric 和对应的 CRAFT 基线权重，这些文件未随仓库分发。先按 [SETUP.md](SETUP.md) 准备环境和数据，并用 [reproduce.py](reproduce.py) 重建基线。
+仓库包含两组共 24 份结构网络权重和验证集选出的配置。运行模型还需要 TGB-Seq 数据、JittorGeometric 和对应的 CRAFT 基线权重，这些文件未随仓库分发。先按 [SETUP.md](SETUP.md) 准备环境和数据，并用 [reproduce.py](reproduce.py) 重建基线。
 
 ```bash
 # 用已保存的新增权重和配置复测 GoogleLocal
 CUDA_VISIBLE_DEVICES=0 bash run-python.sh improved/predict.py --dataset GoogleLocal --seed 0 --test
+CUDA_VISIBLE_DEVICES=0 bash run-python.sh improved/predict.py --dataset GoogleLocal --seed 0 --root improved/exp02-neg1 --test
 
-# 四个数据集的基线都准备好后，重新训练新增网络并评测
+# 重新训练结构分支并评测，第一条为默认的 32 负例组，第二条为单负例组
 CUDA_VISIBLE_DEVICES=0 bash improved/run_suite.sh
+CUDA_VISIBLE_DEVICES=0 bash improved/run_suite.sh "improved/exp-neg1-$(date +%Y%m%d-%H%M%S)" 1
 ```
 
 ## 参考与致谢
