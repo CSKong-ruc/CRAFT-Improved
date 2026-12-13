@@ -4,7 +4,7 @@
 
 在 TGB-Seq 的四个数据集上，原版 CRAFT 的平均测试 MRR 为 **0.55735**。结构分支训练时，每个正例配 1 个负例得到 **0.64143**，配 32 个负例得到 **0.64391**。两种训练方式在四个数据集、三个随机种子上都超过了同种子的原版 CRAFT。测试统一使用 1 个正例和 100 个负例。
 
-[环境与数据准备](SETUP.md) · [模型与运行说明](improved/README.md) · [32 负例消融实验](improved/RESULTS.md) · [训练负例对照](improved/NEGATIVES.md) · [逐种子结果](improved/exp02-neg1/comparison.csv)
+[从训练 CRAFT 到复测改进模型](SETUP.md) · [模型与运行说明](improved/README.md) · [32 负例消融实验](improved/RESULTS.md) · [训练负例对照](improved/NEGATIVES.md) · [逐种子结果](improved/exp02-neg1/comparison.csv)
 
 ## 从哪里读代码
 
@@ -39,23 +39,27 @@
 
 ## 快速复现
 
-仅查看已有实验结果时，在仓库根目录运行以下命令即可，无需 GPU 或数据集。
+**首次运行先训练 CRAFT 主干。** 仓库提供 24 份结构打分网络（GraphHead）权重及其验证配置，未附带 CRAFT 主干权重。已有同一数据集、同一种子对应的 `best.pkl` 和 `metrics.json` 时可以复用。两种结构网络共用同一份主干。
+
+先按 [SETUP.md](SETUP.md) 准备环境和数据。下面以 GoogleLocal、种子 0 为例，从仓库根目录运行。训练结束后再执行预测命令。
 
 ```bash
-python improved/summarize.py improved/exp01
-python improved/compare_negatives.py improved/exp01 improved/exp02-neg1
+export CUDA_VISIBLE_DEVICES=0
+
+# 1. 训练并测试原版 CRAFT，结果写入 runs/GoogleLocal-seed0/
+CRAFT_SEEDS=0 bash run-suite.sh first GoogleLocal
+
+# 2. 加载主干，分别接入仓库中的 32 负例和单负例打分网络
+bash run-python.sh improved/predict.py --dataset GoogleLocal --seed 0 --root improved/exp01 --test
+bash run-python.sh improved/predict.py --dataset GoogleLocal --seed 0 --root improved/exp02-neg1 --test
 ```
 
-仓库包含两组共 24 份结构网络权重和验证集选出的配置。运行模型还需要 TGB-Seq 数据、JittorGeometric 和对应的 CRAFT 基线权重，这些文件未随仓库分发。先按 [SETUP.md](SETUP.md) 准备环境和数据，并用 [reproduce.py](reproduce.py) 重建基线。
+以上两条预测命令沿用仓库中保存的融合参数。正式比较自己训练的主干时，建议[在验证集上重新选参](SETUP.md#4-接入已有的-graphhead)。也可以[重新训练结构分支](SETUP.md#5-重新训练-graphhead)或[复现全部数据集和种子](SETUP.md#6-复现全部数据集和种子)。
+
+仅查看已发布的结果时，下面的命令只依赖 Python 3 标准库，无需训练、GPU 或数据集。
 
 ```bash
-# 用已保存的新增权重和配置复测 GoogleLocal
-CUDA_VISIBLE_DEVICES=0 bash run-python.sh improved/predict.py --dataset GoogleLocal --seed 0 --test
-CUDA_VISIBLE_DEVICES=0 bash run-python.sh improved/predict.py --dataset GoogleLocal --seed 0 --root improved/exp02-neg1 --test
-
-# 重新训练结构分支并评测，第一条为默认的 32 负例组，第二条为单负例组
-CUDA_VISIBLE_DEVICES=0 bash improved/run_suite.sh
-CUDA_VISIBLE_DEVICES=0 bash improved/run_suite.sh "improved/exp-neg1-$(date +%Y%m%d-%H%M%S)" 1
+python improved/compare_negatives.py improved/exp01 improved/exp02-neg1
 ```
 
 ## 参考与致谢

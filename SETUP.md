@@ -1,10 +1,24 @@
-# 基线复现与改进模型评测
+# 从训练 CRAFT 到复测改进模型
 
-以下命令从仓库根目录运行。只查看结果时可直接阅读[实验报告](improved/RESULTS.md)或用 Python 3 运行 `python improved/summarize.py improved/exp01`。该命令只依赖标准库，会重新生成两份汇总 CSV。
+**仓库包含结构打分网络 GraphHead 的权重和融合配置，未附带 CRAFT 主干权重。** 第一次运行建议先跑通 GoogleLocal 的种子 0。主干只需训练一次，单负例和 32 负例两组都能复用。
+
+| 目标 | 操作 |
+|---|---|
+| 从零开始跑通一组 | 准备环境和数据 → [训练 CRAFT](#3-训练-craft-主干) → [加载已有 GraphHead](#4-接入已有的-graphhead) |
+| 已有配套主干，想重新训练打分网络 | 先检查第 3 节的两个文件，再按[第 5 节](#5-重新训练-graphhead)操作 |
+| 重跑四个数据集、三个种子 | 完成第 1、2 节后直接执行[第 6 节](#6-复现全部数据集和种子) |
+| 只想查看原实验分数 | 阅读[测试结果](improved/RESULTS.md)和[负例数量对照](improved/NEGATIVES.md)，无需训练 |
+
+首次下载项目时执行以下命令。后续命令均在仓库根目录、同一个 Bash 终端中运行。
+
+```bash
+git clone https://github.com/CSKong-ruc/CRAFT-Improved.git
+cd CRAFT-Improved
+```
 
 ## 1. 准备 Jittor 和上游实现
 
-原实验使用 Linux、Python 3.12、Jittor 1.3.11.0、G++ 13.3、CUDA 12.6 和一张 NVIDIA H20-3e。需要系统提供 Git、GNU patch、curl 和 GNU coreutils。默认启动脚本使用项目下的 `env/` 虚拟环境、`cuda/` 工具链和 `/usr/bin/g++`。以下步骤用于新工作目录。已有相同版本和补丁的环境可以直接沿用。
+原实验使用 Linux、Python 3.12、Jittor 1.3.11.0、G++ 13.3、CUDA 12.6 和一张 NVIDIA H20-3e。系统需提供 Git、GNU patch、curl、flock 和 GNU coreutils。启动脚本使用项目下的 `env/` 虚拟环境、`cuda/` 工具链和 `/usr/bin/g++`。以下步骤用于新工作目录。已有对应环境时，直接选择空闲 GPU，跳过安装和打补丁。
 
 ```bash
 python3.12 -m venv env
@@ -27,9 +41,24 @@ bash run-python.sh improved/test_graph.py
 bash run-python.sh improved/test_temporal.py
 ```
 
-## 2. 准备四个数据集
+## 2. 准备数据
 
-使用 [TGB-Seq 官方发布的 CSV 和固定测试负样本](https://huggingface.co/TGB-Seq/datasets)。下载和校验脚本只读取各数据集的 `<名称>.csv` 与 `<名称>_test_ns.npy`。数据放在 `data/<名称>/`。为复现本次结果，请勿额外放置验证集负样本，原实验按查询行号和种子 24601 生成验证候选。
+使用 [TGB-Seq 官方发布的 CSV 和固定测试负样本](https://huggingface.co/TGB-Seq/datasets)。每个数据集需要 `data/<名称>/<名称>.csv` 和 `data/<名称>/<名称>_test_ns.npy`。原实验按查询行号和种子 24601 生成验证候选，若目录中额外存在 `<名称>_val_ns.npy`，程序会优先读取它。
+
+只跑 GoogleLocal 时可以单独下载这两个文件。
+
+```bash
+mkdir -p data/GoogleLocal
+for file in GoogleLocal.csv GoogleLocal_test_ns.npy; do
+    if [ ! -s "data/GoogleLocal/$file" ]; then
+        curl -fL --retry 3 "https://huggingface.co/datasets/TGB-Seq/GoogleLocal/resolve/main/$file" \
+            -o "data/GoogleLocal/$file.part" && mv "data/GoogleLocal/$file.part" "data/GoogleLocal/$file"
+    fi
+done
+grep '  data/GoogleLocal/' data.sha256 | sha256sum -c -
+```
+
+如果计划跑全套实验，改用以下命令。下载脚本会跳过已有的非空文件，校验通过后再训练。
 
 ```bash
 CRAFT_HF_ENDPOINT=https://huggingface.co bash download-data.sh
@@ -37,29 +66,101 @@ sha256sum -c data.sha256
 env/bin/python check-data.py
 ```
 
-## 3. 得到对应的 CRAFT 基线
+## 3. 训练 CRAFT 主干
 
-基线的每个种子均需 `runs/<数据集>-seed<编号>/best.pkl` 和同目录的 `metrics.json`。已有可信的原始运行目录时可直接使用这两个文件。仓库中的 [baseline-results.csv](baseline-results.csv) 保留原实验结果。新建实验可先跑 GoogleLocal 的一个种子。
+以 GoogleLocal、种子 0 为例。下面的 [run-suite.sh](run-suite.sh) 会调用 [reproduce.py](reproduce.py) 训练原版 CRAFT。`first` 是本次任务的标签，`CRAFT_SEEDS=0` 指定只跑种子 0。请根据实际情况调整 GPU 编号。
 
 ```bash
+export CUDA_VISIBLE_DEVICES=0
 CRAFT_SEEDS=0 bash run-suite.sh first GoogleLocal
-bash run-python.sh improved/predict.py --dataset GoogleLocal --seed 0 --check
-bash run-python.sh improved/predict.py --dataset GoogleLocal --seed 0 --test
 ```
 
-运行全套基线时默认依次处理种子 0、1、2，最多训练 200 轮，验证 MRR 连续 15 轮未提升则早停。训练成本见[结果表](improved/RESULTS.md)。脚本跳过已有完整结果的目录，遇到不完整目录会写入带 `retry` 后缀的新目录。改进程序按固定路径读入，使用前需核实重试结果并将所需文件放入对应的标准目录。
+脚本默认最多训练 200 轮，验证集 MRR 连续 15 轮未提升则早停。每轮为每条训练交互抽取 1 个负例，按验证 MRR 保存最好的主干，训练结束后加载它跑完整测试集。训练可能需要数小时，可在另一个终端用 `tail -f logs/GoogleLocal-seed0.log` 查看进度。各次实测用时见 [baseline-results.csv](baseline-results.csv)。
+
+**训练成功后检查以下两个文件。** 如果已经有同一数据集、同一种子、同一套节点编号下的可信主干，可以直接把配套文件放到此目录，跳过训练。第二条命令依次输出数据集名、种子、最佳轮次和基线测试 MRR。
 
 ```bash
-bash run-suite.sh baseline GoogleLocal ML-20M YouTube Flickr
+ls -lh runs/GoogleLocal-seed0/{best.pkl,metrics.json}
+env/bin/python -c 'import json; m=json.load(open("runs/GoogleLocal-seed0/metrics.json")); print(m["config"]["dataset"], m["config"]["seed"], m["best_epoch"], m["test_mrr"])'
 ```
 
-## 4. 重新训练新增网络与验证选参
+- `best.pkl` 保存验证集表现最好的 CRAFT 参数。`metrics.json` 包含建模配置、最佳轮次和基线测试 MRR。仓库中的汇总 CSV 无法替代这两个文件。
+- 改进程序固定从 `runs/<数据集>-seed<编号>/` 加载主干。训练脚本遇到非空的 `metrics.json` 会跳过该组，即使 `best.pkl` 已缺失。若已有目录缺少完整记录，重试结果可能写入带 `-retry-时间戳` 的目录。先备份原目录，核实完整运行的两个文件，再将它们一起放回标准路径。不要混用不同次训练的文件。
+- 若绕过脚本直接运行 `reproduce.py`，需显式传入 `--epochs 200 --patience 15` 才能匹配这里的设置。带 `--limit-train`、`--limit-val` 或 `--limit-test` 的非零限制只适合小规模调试，正式评测会拒绝这类基线。
 
-使用原始基线可以直接加载 `improved/exp01` 保存的图结构网络与参数。若自行训练了新基线，建议重新训练结构网络并在验证集上重新选择融合权重，避免不同训练结果的分数尺度差异。重复训练的结果可能受 GPU 与编译环境影响。
+## 4. 接入已有的 GraphHead
+
+**快速检查。** [predict.py](improved/predict.py) 根据 `--dataset` 和 `--seed` 定位主干，根据 `--root` 定位结构网络的 `head.pkl` 和验证集选出的 `selection.json`。下列命令直接加载两路模型，不更新参数。两组都用完整的 1 正 100 负测试候选。
 
 ```bash
-bash improved/run_suite.sh improved/exp02
-bash run-python.sh improved/predict.py --root improved/exp02 --dataset Flickr --seed 0 --test
+# 先在一条验证查询上检查打乱候选顺序后分数是否一致
+bash run-python.sh improved/predict.py --dataset GoogleLocal --seed 0 --root improved/exp01 --check
+
+# 依次测试训练时使用 32 个负例、1 个负例的结构网络
+bash run-python.sh improved/predict.py --dataset GoogleLocal --seed 0 --root improved/exp01 --test
+bash run-python.sh improved/predict.py --dataset GoogleLocal --seed 0 --root improved/exp02-neg1 --test
 ```
 
-输出目录必须是新的，以免覆盖原实验。训练、评测、单条预测与指标口径详见 [improved/README.md](improved/README.md)。仅从可信来源加载模型权重。
+每条 `--test` 命令最后输出一行 JSON。GoogleLocal 的 `count` 应为 43,546，`mrr` 是融合后的测试分数，可与第 3 节同一种子的 `test_mrr` 比较。新训练的主干分数可能和原实验不同。
+
+**正式比较时建议重新选参。** GraphHead 独立训练，可以直接复用。新主干的打分尺度可能变化，下面以单负例组为例，在新目录中只复制结构网络参数及训练记录，让 [evaluate.py](improved/evaluate.py) 重新选择融合权重、时间衰减和采样方式。要测 32 负例组，把 `src` 改为 `improved/exp01` 再运行整段。
+
+```bash
+src=improved/exp02-neg1
+r=$(mktemp -d improved/exp-retune-XXXXXXXX)
+key=GoogleLocal-seed0
+mkdir "$r/$key"
+cp "$src/$key/head.pkl" "$src/$key/head.json" "$r/$key/"
+bash run-python.sh improved/evaluate.py --dataset GoogleLocal --seeds 0 --root "$r"
+env/bin/python improved/summarize.py "$r"
+echo "结果保存在 $r/detail.csv"
+```
+
+程序先在固定的 16,384 条验证查询上选参，将结果写入 `selection.json`，然后评测完整测试集。查看 `detail.csv` 的 `baseline_mrr`、`improved_mrr` 和 `paired_delta`，分别对应重放的基线、融合模型和两者之差。复用网络时，表中的结构训练耗时来自原训练记录。
+
+## 5. 重新训练 GraphHead
+
+如果希望自己训练结构网络，在第 3 节之后直接运行以下命令即可。主干保持冻结。`prepare.py` 只训练结构网络，`evaluate.py` 再加载两路权重选参和测试。把 `--train-negatives 1` 换成 `--train-negatives 32` 即可复现另一组。每次使用新目录。
+
+```bash
+r=$(mktemp -d improved/exp-head-XXXXXXXX)
+bash run-python.sh improved/prepare.py --dataset GoogleLocal --seeds 0 --root "$r" --train-negatives 1
+bash run-python.sh improved/evaluate.py --dataset GoogleLocal --seeds 0 --root "$r"
+env/bin/python improved/summarize.py "$r"
+bash run-python.sh improved/predict.py --dataset GoogleLocal --seed 0 --root "$r" --test
+```
+
+## 6. 复现全部数据集和种子
+
+先备齐第 2 节的四个数据集。根目录的 `run-suite.sh` 负责训练 12 个主干。确认每组都已完成后，再运行 `improved/run_suite.sh` 训练和评测两种结构网络。整套实验共用这 12 个主干。两组改进实验的输出目录必须尚未存在。
+
+```bash
+export CUDA_VISIBLE_DEVICES=0
+CRAFT_SEEDS="0 1 2" bash run-suite.sh baseline GoogleLocal ML-20M YouTube Flickr
+```
+
+确认基线训练成功后，执行下面整段。先检查每组所需文件，若有缺失则停止，按第 3 节排查。
+
+```bash
+(
+    set -eu
+    for dataset in GoogleLocal ML-20M YouTube Flickr; do
+        for seed in 0 1 2; do
+            dir="runs/$dataset-seed$seed"
+            if [ ! -s "$dir/best.pkl" ] || [ ! -s "$dir/metrics.json" ]; then
+                echo "请检查 $dir 中的主干权重和训练记录" >&2
+                exit 1
+            fi
+        done
+    done
+
+    stamp=$(date +%Y%m%d-%H%M%S)
+    many="improved/exp-32-$stamp"
+    one="improved/exp-1-$stamp"
+    bash improved/run_suite.sh "$many" 32
+    bash improved/run_suite.sh "$one" 1
+    env/bin/python improved/compare_negatives.py "$many" "$one" --csv "$one/comparison.csv"
+)
+```
+
+基线汇总在根目录的 `results.csv`。两个新目录各自包含逐种子结果 `detail.csv` 和按数据集汇总的 `summary.csv`，单负例组还有配对对照表 `comparison.csv`。不要将新实验写入仓库自带的 `improved/exp01/` 和 `improved/exp02-neg1/`。更多模型细节见[运行说明](improved/README.md)。

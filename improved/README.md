@@ -1,6 +1,8 @@
 # CRAFT 的时间注意力与图结构打分
 
-这个目录可以直接放到已有的 `craft-reproduction/` 下。它与原版共用 `reproduce.py`、`JittorGeometric/`、`run-python.sh`、`env/`、`data/` 和 `runs/<数据集>-seed<编号>/`。原版每组的 `best.pkl` 和 `metrics.json` 都需要保留。仓库保存了两组结构网络及其验证配置，每组 12 份。数据集、原 CRAFT 权重和 CUDA 环境需另行准备。
+仓库保存了两组结构打分网络（GraphHead）及其验证配置，每组 12 份。**首次运行请先按[复现说明](../SETUP.md)准备数据和环境，训练对应的 CRAFT 主干。** 两种打分网络共用 `runs/<数据集>-seed<编号>/` 中的 `best.pkl` 和 `metrics.json`。
+
+已有 `craft-reproduction/` 项目时，也可以把本目录放到项目根目录，与 `reproduce.py`、`JittorGeometric/`、`run-python.sh`、`env/`、`data/` 和 `runs/` 放在同一级。
 
 | 结构网络训练方式 | 结果和权重 | 验证及测试候选 |
 |---|---|---|
@@ -36,16 +38,20 @@
 
 ## 运行方法
 
-从仓库根目录运行。以下示例选用 1 号 GPU，按实际空闲情况设置。
+从仓库根目录运行。以下示例选用 0 号 GPU，按实际空闲情况设置。第一个命令组只需要 GoogleLocal 的种子 0。已有配套主干时，跳过训练命令。
 
 ```bash
-cd CRAFT-Improved
-export CUDA_VISIBLE_DEVICES=1
+export CUDA_VISIBLE_DEVICES=0
+CRAFT_SEEDS=0 bash run-suite.sh first GoogleLocal
 
-# 直接复测保存的改进模型，不训练也不重新选参
-bash run-python.sh improved/predict.py --dataset GoogleLocal --seed 0 --test
+# 主干训练成功后，直接加载仓库中的结构网络及融合配置
+bash run-python.sh improved/predict.py --dataset GoogleLocal --seed 0 --root improved/exp01 --test
 bash run-python.sh improved/predict.py --dataset GoogleLocal --seed 0 --root improved/exp02-neg1 --test
+```
 
+新主干的打分尺度可能变化。可[复用 GraphHead 并在验证集上重新选参](../SETUP.md#4-接入已有的-graphhead)，也可以按下文重新训练结构网络。
+
+```bash
 # 查看两种训练策略的均值和逐种子结果
 env/bin/python improved/summarize.py improved/exp01
 env/bin/python improved/summarize.py improved/exp02-neg1
@@ -61,7 +67,7 @@ bash run-python.sh improved/predict.py --dataset GoogleLocal --seed 0 --check
 
 单条预测用 `--query query.json` 替换 `--test`。JSON 对象包含整数 `src`、秒级时间 `time`、含 101 个整数的数组 `candidates`，均使用原 CSV 的节点编号。输出按分数由高到低排列，分数为排序分值，不是概率。新查询只读当前 CSV 已有的历史，程序不会把新事件写回数据。用于评估时，查询时间应晚于生成这份权重和选择参数的时间段。
 
-重新训练结构网络并评测四个数据集和三个种子时，任选下面一条命令。第一个参数是新输出目录，第二个参数是每条训练查询的负例数。脚本会拒绝已存在的目录。
+重新训练结构网络并评测四个数据集和三个种子时，先按[全套复现步骤](../SETUP.md#6-复现全部数据集和种子)备齐 12 组主干，再任选下面一条命令。第一个参数是新输出目录，第二个参数是每条训练查询的负例数。脚本会拒绝已存在的目录。
 
 ```bash
 # 默认每个正例配 32 个负例，自动生成新目录
