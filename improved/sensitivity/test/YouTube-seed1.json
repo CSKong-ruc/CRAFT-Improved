@@ -1,0 +1,91 @@
+{
+  "dataset": "YouTube",
+  "seed": 1,
+  "test_count": 232865,
+  "configs": {
+    "baseline": [
+      0.0,
+      false,
+      0.0,
+      0
+    ],
+    "decay025": [
+      0.25,
+      false,
+      0.0,
+      0
+    ],
+    "mix": [
+      0.0,
+      true,
+      0.0,
+      0
+    ],
+    "both025": [
+      0.25,
+      true,
+      0.0,
+      0
+    ],
+    "temporal": [
+      0.0,
+      true,
+      0.0,
+      0
+    ],
+    "old_32": [
+      0.0,
+      true,
+      2.0,
+      32
+    ],
+    "new_32": [
+      0.0,
+      true,
+      2.0,
+      32
+    ],
+    "old_1": [
+      0.0,
+      true,
+      2.0,
+      1
+    ],
+    "new_1": [
+      0.0,
+      true,
+      2.0,
+      1
+    ]
+  },
+  "mrr": {
+    "baseline": 0.5926750562952717,
+    "decay025": 0.5899350510985482,
+    "mix": 0.5948966645229427,
+    "both025": 0.5904668143408311,
+    "temporal": 0.5948966645229427,
+    "old_32": 0.693676722816612,
+    "new_32": 0.693676722816612,
+    "old_1": 0.6913279300006145,
+    "new_1": 0.6913279300006145
+  },
+  "paired_new_vs_old": {
+    "32": {
+      "up": 0,
+      "down": 0,
+      "squared_difference": 0.0
+    },
+    "1": {
+      "up": 0,
+      "down": 0,
+      "squared_difference": 0.0
+    }
+  },
+  "replay_error": {
+    "32": 0.0,
+    "1": 0.0
+  },
+  "lock_sha256": "042483f5cf42832d6a768e52f6e7e4bac947e26ccd7676a89a1ff820b50151e6",
+  "test_fingerprint": "8ed975cf144333afadbb8dba62c2cacb76d752b76f2221db3bd5975bc7b862ba",
+  "joint_wall_seconds": 34.90267372317612
+}

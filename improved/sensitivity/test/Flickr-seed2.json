@@ -1,0 +1,91 @@
+{
+  "dataset": "Flickr",
+  "seed": 2,
+  "test_count": 609679,
+  "configs": {
+    "baseline": [
+      0.0,
+      false,
+      0.0,
+      0
+    ],
+    "decay025": [
+      0.25,
+      false,
+      0.0,
+      0
+    ],
+    "mix": [
+      0.0,
+      true,
+      0.0,
+      0
+    ],
+    "both025": [
+      0.25,
+      true,
+      0.0,
+      0
+    ],
+    "temporal": [
+      0.025,
+      false,
+      0.0,
+      0
+    ],
+    "old_32": [
+      0.25,
+      true,
+      2.0,
+      32
+    ],
+    "new_32": [
+      0.25,
+      true,
+      2.0,
+      32
+    ],
+    "old_1": [
+      0.25,
+      true,
+      2.0,
+      1
+    ],
+    "new_1": [
+      0.05,
+      true,
+      3.0,
+      1
+    ]
+  },
+  "mrr": {
+    "baseline": 0.6391477704814855,
+    "decay025": 0.6362150574672071,
+    "mix": 0.6396004658389619,
+    "both025": 0.6347716063786916,
+    "temporal": 0.639013911365182,
+    "old_32": 0.7472986624524617,
+    "new_32": 0.7472986624524617,
+    "old_1": 0.7422355669555645,
+    "new_1": 0.7453573224146947
+  },
+  "paired_new_vs_old": {
+    "32": {
+      "up": 0,
+      "down": 0,
+      "squared_difference": 0.0
+    },
+    "1": {
+      "up": 61675,
+      "down": 44965,
+      "squared_difference": 5739.393832800026
+    }
+  },
+  "replay_error": {
+    "32": 0.0,
+    "1": 0.0
+  },
+  "lock_sha256": "dc810d330087462f25db0ba62d11cce81a34b57e128f89d664c1eaa7e0cc0d01",
+  "test_fingerprint": "99bfcfedb9d2f7f0f492c842e717b6c0ca580b351b1db1dcf402a22df214f31f",
+  "joint_wall_seconds": 98.17536861635745
+}

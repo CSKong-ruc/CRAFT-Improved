@@ -1,0 +1,14 @@
+{
+  "GoogleLocal-seed0.json": "101bc3122d8ba60a598935972cbeff2956ba712155b3780b95733413c62c4692",
+  "GoogleLocal-seed1.json": "4b5b3085e0171485fce54d1fc21595bcf0ff5617329fc9e2a0d9f2d988c0e14b",
+  "GoogleLocal-seed2.json": "8f286abc9235d998e3680af8a8bae191953ecdef6411a88f36ac41d58c0f529c",
+  "ML-20M-seed0.json": "a18b8b9ddb4b497c62e10e10dbd67d77156b9fe9c48235d9e6f0b5e62f4a46b3",
+  "ML-20M-seed1.json": "bf54ad44bbb2af711a6cc5ba6f709128ae782b37e5fcc47832a63de3d29d0517",
+  "ML-20M-seed2.json": "05b3a5a34d9150046d0770073b70c961efbdcfbb286c7a109b6ed2a7272cced9",
+  "YouTube-seed0.json": "586a3a396cb08bf7377141449771fe6592d2423b661116285a550d5c06d52da9",
+  "YouTube-seed1.json": "042483f5cf42832d6a768e52f6e7e4bac947e26ccd7676a89a1ff820b50151e6",
+  "YouTube-seed2.json": "7da74eea813913936b4c4c58d6fa8d9e11d52b3f21ffe6d9e45b2b7460011862",
+  "Flickr-seed0.json": "0c2d194cd3ff8bb2905a75e9c16fa1e27f5fa58797d66271b79bf90efbcdce18",
+  "Flickr-seed1.json": "d40b548da39efa15c14eab5c2c5094fe5afb47f5bbc55a666788b5f9056cff4b",
+  "Flickr-seed2.json": "dc810d330087462f25db0ba62d11cce81a34b57e128f89d664c1eaa7e0cc0d01"
+}

@@ -1,0 +1,139 @@
+{
+  "winners": {
+    "GoogleLocal-seed0": {
+      "config": [
+        1.0,
+        0.5,
+        false
+      ],
+      "validation_mrr": 0.7061489293525741,
+      "record_sha": "05c3286c92105e72ba2917d6c54963290bd4b277a261a01c6bb0235df1a0343f"
+    },
+    "GoogleLocal-seed1": {
+      "config": [
+        1.0,
+        0.5,
+        true
+      ],
+      "validation_mrr": 0.7094433746485871,
+      "record_sha": "4296a5d6057b82df8cd836f56a99965e0fa6dd8b26bf33749bae403cadb876cd"
+    },
+    "GoogleLocal-seed2": {
+      "config": [
+        1.0,
+        0.5,
+        true
+      ],
+      "validation_mrr": 0.7105380704611152,
+      "record_sha": "4d56e4fdcc312e40e42afd0346ebef916e9ad749d583cc555604c1efb20bd734"
+    },
+    "ML-20M-seed0": {
+      "config": [
+        0.5,
+        0.05,
+        true
+      ],
+      "validation_mrr": 0.514422307613466,
+      "record_sha": "755a954fb19b9de4c6e3418e656091a1877a2796cc47be291c72d998be52e0ec"
+    },
+    "ML-20M-seed1": {
+      "config": [
+        0.5,
+        0.05,
+        true
+      ],
+      "validation_mrr": 0.5145318489164492,
+      "record_sha": "127af797cb1b568b841cc64f760865a27fa6cfaa6300261185b9f7d26894d9fd"
+    },
+    "ML-20M-seed2": {
+      "config": [
+        0.75,
+        0.05,
+        true
+      ],
+      "validation_mrr": 0.5123512616158615,
+      "record_sha": "dba7f4b0b62b0ec0bfd64102f02d474b682e0fbc223542123228647b5e4ef2ae"
+    },
+    "YouTube-seed0": {
+      "config": [
+        2.0,
+        0.0,
+        true
+      ],
+      "validation_mrr": 0.7634540560317199,
+      "record_sha": "dd967623439923d4f0740363e23c15d4e79828024a6af03f11963f8e524430db"
+    },
+    "YouTube-seed1": {
+      "config": [
+        2.0,
+        0.01,
+        true
+      ],
+      "validation_mrr": 0.764835822266408,
+      "record_sha": "f159280085a350c2e5b56400193f105f71a674a90c4903cbffa2e27a69267672"
+    },
+    "YouTube-seed2": {
+      "config": [
+        4.0,
+        0.0,
+        true
+      ],
+      "validation_mrr": 0.7616213977394936,
+      "record_sha": "6c3b2db8f553c068815ba4dcd52c3dafd1e69389f36466fd1802adfcea2384a5"
+    },
+    "Flickr-seed0": {
+      "config": [
+        2.0,
+        0.01,
+        true
+      ],
+      "validation_mrr": 0.7678152508022027,
+      "record_sha": "f9fb69e52cd65093c54e17d1dda2d9aa5f80526b4d8f74112b6bea33886be7b0"
+    },
+    "Flickr-seed1": {
+      "config": [
+        2.0,
+        0.25,
+        false
+      ],
+      "validation_mrr": 0.7685431712966182,
+      "record_sha": "b03017f56d8de5f7d6e8c81e3d1ba08ac086310ceee97e698603cc62b8904deb"
+    },
+    "Flickr-seed2": {
+      "config": [
+        2.0,
+        0.25,
+        true
+      ],
+      "validation_mrr": 0.7689039929367152,
+      "record_sha": "3a29f7ad3e81146bfadce8a64bfb0cc773addb9396ace273da3440fdbde909eb"
+    }
+  },
+  "alphas": [
+    0.0,
+    0.0625,
+    0.125,
+    0.25,
+    0.5,
+    0.75,
+    1.0,
+    2.0,
+    4.0,
+    8.0,
+    16.0
+  ],
+  "decays": [
+    0.0,
+    0.01,
+    0.05,
+    0.1,
+    0.25,
+    0.5,
+    1.0,
+    2.0
+  ],
+  "jittor": "1.3.11.0",
+  "jittor_geometric": "ff7d8ffac7bf3d95cc1962e091c52dc5737492d4",
+  "script_sha": "cb405c803c9a93ed3b80b8bfd20fa3cce9fb44a91c5fefb586d742d8e455910b",
+  "protocol_sha": "e39a12d0fd0da08838e13b7f5e8301bcff8a0c1ea3cef661b34495eb3aa905d4"
+}

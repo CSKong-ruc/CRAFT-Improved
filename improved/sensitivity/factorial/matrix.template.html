@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRAFT 三项改进的消融对比</title>
+<style>
+:root{font-family:"Microsoft YaHei","PingFang SC",sans-serif;color:#182534;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body{background:#eef3f8;margin:0}main{max-width:1320px;margin:20px auto 60px;padding:0 20px}
+h1,h2,p{margin:0}p{line-height:1.65}h1{font-size:37px;letter-spacing:-.8px;color:#101820}
+h2{font-size:22px}small{font-size:15px;color:#55697b}
+nav{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin:0 16px 20px}
+label{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:600;color:#425f74}
+select,button{font:inherit;background:#fff;border:1px solid #c7d2dd;color:#132638;padding:8px 13px;border-radius:6px}
+button{cursor:pointer;background:#224660;color:white;border:0;font-weight:500}
+#panel{width:100%;height:720px;padding:28px 32px;background:#eef3f8}
+article{height:100%;background:#fff;border-radius:19px;padding:25px 35px 20px}
+#titleline{display:flex;align-items:center;justify-content:space-between}#flag{font-size:17px;font-weight:600;color:#275878}
+#conditions{color:#536272;font-size:20px;margin:6px 0 15px}
+.scroller{overflow:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap;line-height:1.25;font-size:20px;text-align:right}
+td,th{padding:0 14px;height:48px;border-bottom:1px solid #dfe5ed}
+th{font-weight:600;background:#e7edf3;color:#283d50;font-size:18px}
+td:first-child,th:first-child{text-align:left}
+#factor th:nth-child(n+2):nth-child(-n+4),#factor td:nth-child(n+2):nth-child(-n+4){text-align:center;width:130px}
+#factor td:first-child{width:220px}#factor td:nth-child(5){width:135px}
+#factor td:nth-child(6){width:155px}
+#factor tr:last-child{background:#e6f2f1;font-weight:700;color:#123f46}
+#factor tr:nth-child(4) td,#factor tr:nth-child(7) td{border-bottom:2px solid #b8c7d4}
+tr:hover td{background:rgba(173,195,215,.13)}
+.yes{font-weight:700;color:#235775}.no{color:#9caebc}.positive{color:#00695f}.negative{color:#ac4927}
+.track{display:block;height:17px;position:relative;background:linear-gradient(90deg,#f1f5f8 0%,#f1f5f8 100%)}
+.track:before{content:"";position:absolute;left:13%;top:-3px;height:23px;border-left:1px solid #97a7b7}
+.bar{position:absolute;height:100%;background:#527e95}.bar.neg{background:#b4623f}
+#factor tr:last-child .bar{background:#24756d}
+#foot{font-size:17px;margin-top:13px;color:#526578;line-height:1.6}
+.card{border-radius:18px;background:#fff;padding:24px 35px;margin:2px 32px 18px}
+.card p{color:#566678;font-size:16px;margin:9px 0 14px}.card td,.card th{font-size:16px;height:37px}.card tr:last-child td{border-bottom:0}
+.card .hilite{font-weight:700;color:#0b655d}.card table{min-width:740px}
+#paired th,#paired td{padding-left:7px;padding-right:7px}
+#factor{min-width:1030px}
+#annotate{margin:8px 32px;font-size:14px;color:#475d73}
+@media(max-width:1150px){nav{gap:10px;margin:10px 0 16px}main{padding:0 12px}#panel,.card{margin:0 0 16px;padding:0;height:auto}article,.card{padding:17px}#titleline{display:block}h1{font-size:27px}#conditions,#foot{font-size:15px}#annotate{margin:0}#factor td,#factor th{font-size:16px;height:38px}#factor{min-width:912px}}
+@media print{nav{display:none}main{padding:0}#panel,.card{height:auto;break-inside:avoid}.scroller{overflow:visible}#factor,.card table{min-width:0}td,th,#factor th{font-size:13px;padding:4px;height:32px}.track{min-width:80px}*{print-color-adjust:exact}}
+</style>
+<main>
+<nav>
+<label>评测划分<select id="split"><option value="test_mrr">完整测试集</option><option value="validation_mrr">验证子集</option></select></label>
+<label>训练负例数<select id="neg"><option value="32">32</option><option value="1">1</option></select></label>
+<label>结构分权重<select id="mode"><option value="fixed">固定为 1</option><option value="reference">历史验证集权重</option></select></label>
+<label>数据集<select id="ds"><option value="macro">四数据集平均</option><option>GoogleLocal</option><option>ML-20M</option><option>YouTube</option><option>Flickr</option></select></label>
+<button id="reset">恢复主表</button>
+</nav>
+<section id="panel"><article>
+<div id="titleline"><h1>CRAFT 三项改进的消融对比</h1><span id="flag"></span></div>
+<p id="conditions"></p>
+<div class="scroller"><table id="factor" aria-label="八组消融对比"></table></div>
+<div id="foot"></div></article></section>
+<section class="card"><h2>每个模块能带来多少提升？</h2>
+<p>左列比较单独加入模块后的增量，右列比较完整模型与去掉该模块后的分差。正值表示加入该模块后 MRR 提高。</p>
+<div class="scroller"><table id="paired"></table></div></section>
+<section class="card"><h2 id="detailTitle"></h2><p id="desc"></p><div class="scroller"><table id="details"></table></div></section>
+<p id="annotate">各组合共用模型权重和同一组查询与候选，仅访问严格早于预测时刻的历史。每条评测查询均为 1 正 100 负。历史验证集权重来自旧网格的原版时序配置，在同一数据集和种子内保持不变。所有差值由未舍入的分数计算。</p>
+</main>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+const $=id=>document.getElementById(id), data=JSON.parse($('data').textContent);
+const tags=['base','A','B','C','AB','AC','BC','ABC'],names=['原版 CRAFT','仅加采样','仅加衰减','仅加结构分','采样 + 衰减','采样 + 结构分','衰减 + 结构分','三项全开'];
+const fmt=x=>x.toFixed(6), signed=x=>(x>0?'+':'')+fmt(x);
+const sign=x=>'<span class="'+(x>0?'positive':x<0?'negative':'')+'">'+signed(x)+'</span>';
+function table(id,h,rows){
+  const line=(row,tag)=>'<tr>'+row.map(v=>'<'+tag+'>'+v+'</'+tag+'>').join('')+'</tr>';
+  $(id).innerHTML='<thead>'+line(h,'th')+'</thead><tbody>'+rows.map(r=>line(r,'td')).join('')+'</tbody>';
+}
+function render(){
+ const mode=$('mode').value,k=$('neg').value,split=$('split').value,ds=$('ds').value;
+ const r=data[mode+'_'+k][split],macro=ds==='macro',test=split==='test_mrr';
+ const value=t=>macro?r[t].avg:r[t].datasets[ds],delta=t=>value(t)-value('base');
+ const scale=Math.max(1e-9,...tags.map(t=>delta(t)>=0?delta(t)/85:-delta(t)/12));
+ const mark=(t,c)=>t.includes(c)?'<span class="yes">✓</span>':'<span class="no">—</span>';
+ $('flag').textContent=(test?'完整测试集':'验证子集')+'　/　'+(macro?'四数据集平均':ds);
+ $('conditions').textContent='GraphHead 训练用 1 正 '+k+' 负。开启衰减时 λ = 0.25，'+(mode==='fixed'?'开启结构分时 α = 1。':'α 沿用原版时序下验证集选出的权重。');
+ table('factor',['改进组合','混合采样','时间衰减','GraphHead','MRR','ΔMRR','相对原版的变化'],tags.map((t,i)=>{
+   const x=delta(t), w=Math.abs(x)/scale, l=13-(x<0?w:0);
+   const plot='<span class="track"><i class="bar '+(x<0?'neg':'')+'" style="width:'+w+'%;left:'+l+'%"></i></span>';
+   return [names[i],mark(t,'A'),mark(t,'B'),mark(t,'C'),fmt(value(t)),i===0?'—':sign(x),plot]
+ }));
+ $('foot').innerHTML='全部组合均保留 CRAFT 主干。'+(macro?'每个数据集先取三个种子的均值，再对四个数据集等权平均。':'表中各项均为三个种子的平均值。')+'<br>只加结构分时，MRR 变化 '+sign(delta('C'))+'。在此基础上同时加入混合采样和时间衰减，MRR 再变化 '+sign(value('ABC')-value('C'))+'。';
+ table('paired',['模块','单独加入 ΔMRR','关闭该项后的 MRR','其余两项已开时 ΔMRR'],
+   [['混合采样','A','BC'],['时间衰减','B','AC'],['GraphHead','C','AB']].map(([n,t,u])=>[n,sign(delta(t)),fmt(value(u)),sign(value('ABC')-value(u))]));
+ $('detailTitle').textContent=macro?'四个数据集的分数':ds+' 的逐种子分数';
+ $('desc').textContent=(test?'完整测试集':'验证子集')+'，训练负例数为 '+k+'。绿色加粗标出每列最高的未舍入分数，仅用于描述本次结果。';
+ const columns=macro?Object.keys(r.base.datasets):['种子 0','种子 1','种子 2'];
+ const values=tags.map(t=>macro?Object.values(r[t].datasets):r[t].seeds[ds]);
+ const best=columns.map((c,i)=>Math.max(...values.map(row=>row[i])));
+ table('details',['改进组合',...columns,'平均 MRR'],values.map((row,i)=>[names[i],...row.map((v,j)=>v===best[j]?'<span class="hilite">'+fmt(v)+'</span>':fmt(v)),fmt(value(tags[i]))]));
+}
+document.querySelectorAll('select').forEach(s=>s.onchange=render);
+$('reset').onclick=()=>{document.querySelectorAll('select').forEach(s=>s.selectedIndex=0);render()};render();
+</script></html>

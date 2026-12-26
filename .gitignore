@@ -26,3 +26,14 @@ __pycache__/
 *.pem
 *.key
 *.part
+
+# Local exports reconstructed from committed CSV / JSON records
+/improved/course_full/experiment.json
+/improved/course_full/REPORT.html
+/improved/course_full/figures/*.png
+/improved/graph_only/REPORT.html
+/improved/training_curves/GraphHead.png
+/improved/sensitivity/explorer.html
+/improved/sensitivity/factorial/matrix.html
+/improved/course_replay.*/
+/replay-output/

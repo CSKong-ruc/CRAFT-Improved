@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CRAFT · 时间衰减与结构分权重</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f8;color:#17273b;font:15px/1.58 "Microsoft YaHei","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1220px;margin:auto;padding:32px 34px 50px}h1{font-size:32px;margin:0;letter-spacing:-.8px}h2{font-size:21px;margin:0}p{margin:6px 0 12px;color:#4e6377}small{color:#4e6377;font-size:13px}
+section{background:white;margin-top:20px;border:1px solid #dfe7ee;border-radius:14px;padding:22px 26px}
+.title{font-size:13px;letter-spacing:1.5px;color:#3b6077;font-weight:bold;margin:0 0 3px}#intro{font-size:17px;margin-bottom:0}
+table{border-collapse:collapse;width:100%;text-align:right;white-space:nowrap}td,th{padding:7px 10px;border-bottom:1px solid #e6ebef}
+th{font-size:13px;color:#455b6d;font-weight:600;background:#eef3f7}th:first-child,td:first-child{text-align:left}tbody tr:last-child td{border:0}
+.results tr:last-child{background:#ecf5f4;font-weight:bold}.results tr:hover td{background:#f0f5fc}.pos{color:#086654}.neg{color:#a03d24}
+.scroll{overflow:auto}#filters{display:flex;flex-wrap:wrap;gap:12px 22px;margin:15px 0 18px}
+label{font-size:13px;color:#536679}select{display:block;border:1px solid #c6d3df;min-width:154px;border-radius:6px;margin-top:3px;background:#fff;color:#142c43;font:inherit;font-size:15px;padding:7px 12px}
+#grid{min-width:940px;font-size:13px;table-layout:fixed;border-collapse:separate;border-spacing:3px}
+#grid td,#grid th{padding:0;border:0;border-radius:4px;text-align:center;height:31px}
+#grid th{background:transparent}#grid th:first-child{width:70px}
+#grid button{font:inherit;font-variant-numeric:tabular-nums;border:0;background:transparent;color:inherit;display:block;width:100%;padding:7px 0;cursor:pointer;border-radius:4px}
+#grid button:hover,#grid button:focus-visible,#grid .chosen{outline:2px solid #bf6617;outline-offset:-2px}
+#grid .best{font-weight:bold;text-decoration:underline;text-underline-offset:3px}
+#readout{font-weight:600;color:#254358;min-height:24px;margin-top:10px}
+.boxline{display:flex;justify-content:space-between;flex-wrap:wrap;align-items:center;gap:10px}#note{font-size:14px;margin-top:8px}
+#mode{background:#f2f7fa;padding:9px 13px;border-left:3px solid #558299;color:#28485c}
+@media(max-width:700px){main{padding:20px 12px}section{padding:16px 14px}h1{font-size:25px}h2{font-size:18px}select{min-width:128px}#filters{gap:10px}#intro{font-size:15px}}
+@media print{main{padding:0}body{background:white}.scroll{overflow:visible}section{break-inside:avoid}#grid{min-width:0;font-size:10px}#grid th:first-child{width:50px}td,th{font-size:11px;padding:5px}*{print-color-adjust:exact}}
+</style>
+<main>
+<div class="title">图机器学习课程项目　/　CRAFT</div>
+<h1>时间衰减与结构分权重如何影响排序？</h1>
+<p id="intro"></p>
+<section>
+<h2>扩大搜索范围后，完整测试集的 MRR 变化</h2>
+<p>每组均按验证集选参。旧网格每次比较 36 个配置，新网格比较 216 个。表中先取三个种子的均值，再对四个数据集等权平均。</p>
+<div id="test" class="scroll"></div>
+<small>1 和 32 表示训练时每条正例搭配的负例数。验证和测试始终使用 1 个正例与 100 个负例。变化量按未舍入的原始值计算。</small>
+</section>
+<section>
+<div class="boxline"><h2>验证集参数对照</h2><small>每次 16,384 条查询　·　共 5,184 个验证分数</small></div>
+<div id="filters">
+<label>数据集<select id="dataset"></select></label>
+<label>GraphHead 训练<select id="head"><option value="32">1 正 + 32 负</option><option value="1">1 正 + 1 负</option></select></label>
+<label>历史采样<select id="mix"><option value="0">只取最近历史</option><option value="1">混合采样</option></select></label>
+<label>模型种子<select id="seed"><option value="-1">三个种子的均值</option><option value="0">种子 0</option><option value="1">种子 1</option><option value="2">种子 2</option></select></label>
+</div>
+<div id="mode"></div>
+<div class="scroll"><table id="grid" aria-label="时间衰减和结构分系数对应的验证 MRR"></table></div>
+<div id="readout" aria-live="polite"></div>
+<p id="note">行是时间衰减系数 λ，列是结构分权重 α。α = 0 关闭结构分支，λ = 0 关闭额外衰减。颜色越深表示当前表内的 MRR 越高，下划线标出最高值。点击数值可查看相对变化。</p>
+<small>均值模式比较同一个配置在三个种子上的表现。实际测试按每个种子分别选参，因此均值最高的格子不一定是最终采用的配置。</small>
+</section>
+<section>
+<h2>只改变 CRAFT 的历史采样与时间衰减</h2>
+<p>下表是完整测试 MRR。关闭 GraphHead，前三个对照依次为只加 0.25 衰减、只改混合采样，以及同时开启两项。最后一列在验证集上从 18 个时序配置中选优。</p>
+<div class="scroll" id="controls"></div>
+</section>
+<section>
+<h2>每个种子实际选中了什么</h2>
+<p id="explanation"></p>
+<div class="scroll" id="settings"></div>
+</section>
+<p><small>所有主干和结构网络权重均已冻结。各方法共用相同查询与候选，历史截取严格早于查询时间。复用了原项目的官方测试集，微小差距不宜解读为显著性结论。</small></p>
+</main>
+<script type="application/json" id="records">__PAYLOAD__</script>
+<script>
+const d=JSON.parse(document.getElementById('records').textContent), $=id=>document.getElementById(id);
+const A=d.alphas,D=d.variants.slice(0,9).map(x=>x[0]), average=a=>a.reduce((p,c)=>p+c,0)/a.length;
+const f=x=>x.toFixed(6),signed=x=>(x>0?'+':'')+f(x);
+function renderTable(target,head,rows,overall=false){
+  $(target).innerHTML='<table class="'+(overall?'results':'')+'"><thead><tr>'+head.map(v=>'<th>'+v+'</th>').join('')+
+  '</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(value=>'<td>'+value+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+}
+function diff(x){return '<span class="'+(x>0?'pos':x<0?'neg':'')+'">'+signed(x)+'</span>'}
+const m=d.totals.at(-1);
+$('intro').textContent='与原网格相比，32 负例组平均测试 MRR 变化 '+signed(m.delta_32)+'，单负例组变化 '+signed(m.delta_1)+'。';
+renderTable('test',['数据集','原版 CRAFT','旧 32 负例','新 32 负例','变化','旧 1 负例','新 1 负例','变化'],
+ d.totals.map(r=>[r.dataset,f(r.baseline),f(r.old_32),f(r.new_32),diff(r.delta_32),f(r.old_1),f(r.new_1),diff(r.delta_1)]),true);
+renderTable('controls',['数据集','原版 CRAFT','只加衰减','只改采样','两项同时开启','验证集选优'],
+ d.totals.map(r=>[r.dataset,...[r.baseline,r.decay025,r.mix,r.both025,r.temporal].map(f)]),true);
+Object.keys(d.datasets).forEach(x=>$('dataset').add(new Option(x,x)));
+function repaint(){
+  const name=$('dataset').value,k=$('head').value,mix=Number($('mix').value),s=Number($('seed').value);
+  const examples=d.datasets[name],runs=s<0?examples:[examples[s]];
+  const scores=D.map((v,i)=>A.map((a,j)=>average(runs.map(r=>r.heads[k].validation_grid[i+mix*9][j]))));
+  const flat=scores.flat(),hi=Math.max(...flat),lo=Math.min(...flat),ix=flat.indexOf(hi);
+  const ei=Math.floor(ix/A.length),ej=ix%A.length;
+  $('mode').textContent='当前表最高验证 MRR 为 '+f(hi)+'，对应 λ = '+D[ei]+'，α = '+A[ej]+'。';
+  let table='<thead><tr><th>λ ＼ α</th>'+A.map(a=>'<th>'+a+'</th>').join('')+'</tr></thead><tbody>';
+  scores.forEach((row,i)=>{
+    table+='<tr><th>'+D[i]+'</th>';
+    row.forEach((x,j)=>{
+      const p=(x-lo)/Math.max(hi-lo,1e-12);
+      const bg=[240,246,248].map((v,t)=>Math.round(v+p*([34,89,120][t]-v)));
+      table+='<td style="background:rgb('+bg.join(',')+');color:'+(p>.61?'#fff':'#14273c')+'"><button aria-label="λ '+D[i]+' α '+A[j]+'，验证 MRR '+f(x)+'" data-i="'+i+'" data-j="'+j+'" class="'+(x===hi?'best':'')+'">'+x.toFixed(5)+'</button></td>';
+    });
+    table+='</tr>';
+  });
+  $('grid').innerHTML=table+'</tbody>';
+  function pick(b){
+    $('grid').querySelector('.chosen')?.classList.remove('chosen');b.classList.add('chosen');
+    const i=+b.dataset.i,j=+b.dataset.j,x=scores[i][j];
+    $('readout').textContent='λ = '+D[i]+'，α = '+A[j]+'　验证 MRR '+f(x)+'　相对同列 λ = 0 变化 '+signed(x-scores[0][j])+'　相对同行 α = 0 变化 '+signed(x-scores[i][0]);
+  }
+  const buttons=$('grid').querySelectorAll('button');
+  buttons.forEach(b=>b.onclick=()=>pick(b));pick(buttons[ix]);
+  $('explanation').textContent=name+'，训练负例数 '+k+'。下表列出两种采样方式一起选优后锁定的配置，测试查询共 '+d.sizes[name].toLocaleString('en-US')+' 条。';
+  const desc=h=>[h.decay,h.mix?'混合':'最近',h.alpha].join(' / ');
+  renderTable('settings',['种子','旧 λ / 采样 / α','新 λ / 采样 / α','原验证 MRR','新验证 MRR','旧测试 MRR','新测试 MRR','测试变化'],
+    examples.map((r,i)=>{const h=r.heads[k],o=r.test['old_'+k],z=r.test['new_'+k];
+      return [i,desc(h.old),desc(h),f(h.old.validation_mrr),f(h.validation_mrr),f(o),f(z),diff(z-o)]}));
+}
+document.querySelectorAll('select').forEach(s=>s.onchange=repaint);repaint();
+</script></html>
