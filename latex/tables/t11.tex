@@ -1,0 +1,17 @@
+\begin{table}[H]
+\caption{三套验证网格的测试 MRR}\label{tab:11}
+\centering\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+\textbf{配置数} & \textbf{GoogleLocal} & \textbf{ML-20M} & \textbf{YouTube} & \textbf{Flickr} & \textbf{平均} \\
+\midrule
+36 & 0.677660 & 0.454986 & 0.696406 & 0.746592 & 0.643911 \\
+\rowcolor{Soft}
+216 & 0.680133 & 0.455731 & 0.695971 & 0.746610 & 0.644611 \\
+176 & 0.680321 & 0.455731 & 0.696398 & 0.746598 & 0.644762 \\
+\bottomrule
+\end{tabular*}
+\note{每组都使用 32 负例训练的 GraphHead。三个网格分别依据验证集选参，未在测试集上重选。}
+\end{table}

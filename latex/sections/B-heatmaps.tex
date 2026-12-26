@@ -1,0 +1,19 @@
+% B-heatmaps   附录 B　两种采样方式的联合参数热力图
+
+\section{两种采样方式的联合参数热力图}
+
+把 11 个 $\alpha$、8 个 $\lambda$ 和 2 种采样方式交叉组合，每个数据集和种子得到 176 个验证结果。两图同一位置对应相同的 $\alpha$ 和 $\lambda$，格内为三种子的平均验证 MRR。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.93\linewidth]{figures/heatmap_recent.png}
+\caption{仅保留近期历史时的联合验证网格}\label{fig:heatmap_recent}
+\note{仅取最近的历史记录。颜色表示与该数据集两种采样方式中最高均值的差距。}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.93\linewidth]{figures/heatmap_mix.png}
+\caption{混合采样时的联合验证网格}\label{fig:heatmap_mix}
+\note{启用混合采样。格子均值有助于观察参数趋势。正式测试时每个种子单独锁定配置，因此具体选择可能与图上均值最高的位置不同。原始数值见 validation\_stats.csv。}
+\end{figure}

@@ -1,0 +1,40 @@
+\begin{table}[H]
+\caption{逐维干预前后的 MRR 差值}\label{tab:7}
+\centering\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+\textbf{编号} & \textbf{输入特征} & \textbf{GoogleLocal} & \textbf{ML-20M} & \textbf{YouTube} & \textbf{Flickr} \\
+\midrule
+1 & 候选累计入度 & +0.006471 & +0.037224 & +0.017464 & +0.011905 \\
+\rowcolor{Soft}
+2 & 候选累计出度 & — & — & +0.014787 & +0.012057 \\
+3 & 近7天入度 & +0.000320 & +0.002300 & \highlight{+0.060204} & \highlight{+0.072537} \\
+\rowcolor{Soft}
+4 & 近90天入度 & +0.005560 & \negative{$-$0.002236} & +0.004738 & +0.046625 \\
+5 & 距最近入边天数 & +0.006597 & \highlight{+0.080204} & +0.013373 & +0.005166 \\
+\rowcolor{Soft}
+6 & 距最近活动天数 & +0.003060 & +0.018018 & +0.038948 & +0.040488 \\
+7 & 距首次活动天数 & +0.000481 & +0.005426 & +0.007894 & +0.000238 \\
+\rowcolor{Soft}
+8 & 近90天入度占比 & +0.000592 & \negative{$-$0.000296} & +0.012186 & +0.000422 \\
+9 & 源节点总度数* & \negative{$-$0.000546} & +0.008323 & +0.008702 & +0.025474 \\
+\rowcolor{Soft}
+10 & 源节点交互间隔* & \negative{$-$0.000377} & \negative{$-$0.003688} & +0.007385 & \negative{$-$0.000875} \\
+11 & 曾正向交互 & +0.002918 & \highlight{+0.090910} & +0.002739 & +0.019636 \\
+\rowcolor{Soft}
+12 & 曾反向交互 & — & — & +0.000121 & \highlight{+0.124359} \\
+13 & 距最近反向交互天数 & — & — & +0.000153 & +0.001759 \\
+\rowcolor{Soft}
+14 & 路径匹配次数 & \highlight{+0.145875} & \highlight{+0.125487} & \highlight{+0.056177} & +0.014469 \\
+15 & 匹配权重之和 & +0.006476 & \highlight{+0.229061} & \highlight{+0.192374} & \highlight{+0.139717} \\
+\rowcolor{Soft}
+16 & 最大匹配权重 & +0.003068 & \negative{$-$0.000554} & \highlight{+0.062417} & +0.041497 \\
+17 & 正向两跳匹配 & — & — & \negative{$-$0.000171} & +0.001412 \\
+\rowcolor{Soft}
+18 & 反向两跳匹配 & — & — & +0.009132 & \negative{$-$0.000744} \\
+\bottomrule
+\end{tabular*}
+\note{正值表示打乱后降分，负值表示升分。横线表示输入未改变，无法据此估计影响。第 9、10 维在同一查询内取值相同，改为整列置零，不能与其他列直接比较。}
+\end{table}

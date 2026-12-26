@@ -1,0 +1,25 @@
+\begin{table}[H]
+\caption{典型特征的变化范围与跨种子一致性}\label{tab:8}
+\centering\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrr@{}}
+\toprule
+\textbf{数据集} & \textbf{特征} & \textbf{改变比例} & \textbf{MRR 降幅 $\pm$ 标准差} & \textbf{降分次数} \\
+\midrule
+GoogleLocal & 路径匹配次数 & 84.42\% & 0.14587 $\pm$ 0.03306 & 3/3 \\
+\rowcolor{Soft}
+GoogleLocal & 匹配权重之和 & 84.42\% & 0.00648 $\pm$ 0.00208 & 3/3 \\
+ML-20M & 路径匹配次数 & 100.00\% & 0.12549 $\pm$ 0.01187 & 3/3 \\
+\rowcolor{Soft}
+ML-20M & 匹配权重之和 & 100.00\% & 0.22906 $\pm$ 0.01235 & 3/3 \\
+YouTube & 近7天入度 & 100.00\% & 0.06020 $\pm$ 0.00233 & 3/3 \\
+\rowcolor{Soft}
+Flickr & 近7天入度 & 100.00\% & 0.07254 $\pm$ 0.01238 & 3/3 \\
+YouTube & 曾反向交互 & 3.97\% & 0.00012 $\pm$ 0.00000 & 3/3 \\
+\rowcolor{Soft}
+Flickr & 曾反向交互 & 24.34\% & 0.12436 $\pm$ 0.00519 & 3/3 \\
+\bottomrule
+\end{tabular*}
+\note{改变比例指置换后至少一个候选的输入发生变化的查询占比。降分次数按三个模型种子计算。}
+\end{table}

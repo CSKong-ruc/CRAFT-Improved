@@ -1,0 +1,22 @@
+\begin{table}[H]
+\caption{原始实验记录与代码索引}\label{tab:18}
+\centering\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\linewidth}{@{}P{.30\linewidth}Y@{}}
+\toprule
+\textbf{记录} & \textbf{可核对的信息} \\
+\midrule
+baseline-results.csv & 主干的最优轮次、验证与测试得分、训练时间和显存。 \\
+\rowcolor{Soft}
+graph\_only & 独立评分、各维干预前后的分数、改变的查询比例和候选指纹。 \\
+course\_full & 八组固定消融、三套选优规则、验证网格和分阶段计时。 \\
+\rowcolor{Soft}
+exp01 与 exp02-neg1 & 32 负例和 1 负例的训练记录、结构网络权重和验证选择。 \\
+training\_curves & 原始训练损失、同配置复跑的逐轮验证结果。 \\
+\rowcolor{Soft}
+sensitivity/factorial & 早期交叉对照。旧 A、B、C 依次对应本文 B、C、A。 \\
+\bottomrule
+\end{tabularx}
+\note{除第一行外，路径均相对于项目中的 improved 目录。记录间存在复用，不能把不同网格的评测条数相加当作独立训练次数。}
+\end{table}

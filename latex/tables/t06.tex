@@ -1,0 +1,17 @@
+\begin{table}[H]
+\caption{从完整模型逐项移除后的 MRR 变化}\label{tab:6}
+\centering\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+\textbf{移除项} & \textbf{GoogleLocal} & \textbf{ML-20M} & \textbf{YouTube} & \textbf{Flickr} & \textbf{平均变化} \\
+\midrule
+A 结构分 & $-$0.039347 & $-$0.085938 & $-$0.081845 & $-$0.100535 & $-$0.076916 \\
+\rowcolor{Soft}
+B 混合采样 & $-$0.000108 & $-$0.000387 & $-$0.001127 & $-$0.000295 & $-$0.000479 \\
+C 时间衰减 & $-$0.006069 & +0.001054 & +0.001498 & $-$0.000160 & $-$0.000919 \\
+\bottomrule
+\end{tabular*}
+\note{变化量为移除后的 MRR 减去 ABC。负值表示移除后性能下降。}
+\end{table}

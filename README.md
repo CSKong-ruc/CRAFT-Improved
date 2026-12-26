@@ -2,7 +2,7 @@
 
 用 Jittor 与 JittorGeometric 实现时序图交互预测。在 CRAFT 近期序列分数上加入 GraphHead 的 18 维图特征分数，并分别控制混合历史采样和时间衰减。
 
-[完整项目报告](REPORT.md)　[实验与复核指南](EXPERIMENTS.md)　[环境与训练](SETUP.md)　[代码导读](improved/README.md)
+[完整项目报告](REPORT.md)　[LaTeX / Overleaf 源码](latex/README.md)　[实验与复核指南](EXPERIMENTS.md)　[环境与训练](SETUP.md)　[代码导读](improved/README.md)
 
 ## 主要结果
 

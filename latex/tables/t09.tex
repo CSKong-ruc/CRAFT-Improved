@@ -1,0 +1,21 @@
+\begin{table}[H]
+\caption{结构网络训练负例数对测试 MRR 的影响}\label{tab:9}
+\centering\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+\textbf{数据集} & \textbf{单用 1 负} & \textbf{单用 32 负} & \textbf{单用增量} & \textbf{融合 1 负} & \textbf{融合 32 负} \\
+\midrule
+GoogleLocal & 0.539398 & 0.545544 & +0.006146 & 0.675156 & 0.677660 \\
+\rowcolor{Soft}
+ML-20M & 0.324706 & 0.327847 & +0.003141 & 0.454517 & 0.454986 \\
+YouTube & 0.669479 & 0.673681 & +0.004203 & 0.693373 & 0.696406 \\
+\rowcolor{Soft}
+Flickr & 0.713094 & 0.723060 & +0.009966 & 0.742678 & 0.746592 \\
+\rowcolor{Light}
+\textbf{平均} & \textbf{0.561669} & \textbf{0.567533} & \textbf{+0.005864} & \textbf{0.641431} & \textbf{0.643911} \\
+\bottomrule
+\end{tabular*}
+\note{单用增量为 32 负例减 1 负例。两列融合分数各自用原 36 种配置在验证集上选优，与表~\ref{tab:4} 的直接相加不同。}
+\end{table}

@@ -1,0 +1,15 @@
+% C-controls   附录 C　负例数与融合权重的交叉对照
+
+\section{负例数与融合权重的交叉对照}
+
+旧实验先在原版采样、零衰减下用验证集选择 $\alpha$，再把同一权重用于四种时序配置。这里把这套规则与固定 $\alpha$ = 1 并列，观察改变权重后，采样和衰减的结论是否一致。
+
+\input{tables/t17}
+
+32 负例组先选 $\alpha$ 后，AB 的平均 MRR 比 ABC 高 0.000268。固定 $\alpha$ = 1 时，ABC 则高 0.000919。两者差距都很小，但方向改变，提示我们不宜将一种权重下的模块排序推广到其他权重。
+
+\subsubsection*{实验记录索引}
+
+\input{tables/t18}
+
+\noindent 代码与数据\quad\url{https://github.com/CSKong-ruc/CRAFT-Improved}

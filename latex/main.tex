@@ -1,0 +1,56 @@
+% !TeX program = xelatex
+% Overleaf：设置中选择 XeLaTeX。作者等信息在下方编辑，留空时自动隐藏。
+\documentclass[UTF8,a4paper,zihao=-4,fontset=fandol]{ctexart}
+\input{style}
+\newcommand{\ReportTitle}{基于图结构与历史序列的时序交互预测}
+\newcommand*{\StudentName}{}
+\newcommand*{\StudentID}{}
+\newcommand*{\StudentClass}{}
+\newcommand{\CourseName}{图机器学习课程项目}
+\hypersetup{pdftitle={\ReportTitle},pdfauthor={\StudentName}}
+
+\begin{document}
+\begin{center}
+  {\zihao{2}\bfseries\ReportTitle\par}
+  \vspace{6pt}
+  {\small\color{Ink}\CourseName
+    \ifx\StudentName\empty\else\quad 姓名\quad\StudentName\fi
+    \ifx\StudentID\empty\else\quad 学号\quad\StudentID\fi
+    \ifx\StudentClass\empty\else\quad 班级\quad\StudentClass\fi\par}
+\end{center}
+\input{sections/01-introduction}
+\clearpage
+\input{sections/02-method}
+\clearpage
+\input{sections/03-graphhead}
+\clearpage
+\input{sections/04-experiments}
+\clearpage
+\input{sections/05-ablation}
+\clearpage
+\input{sections/06-features}
+\clearpage
+\input{sections/07-datasets}
+\clearpage
+\input{sections/08-training}
+\clearpage
+\input{sections/09-sensitivity}
+\clearpage
+\input{sections/10-grid}
+\clearpage
+\input{sections/11-resources}
+\clearpage
+\input{sections/12-discussion}
+\begingroup
+\small
+\bibliographystyle{unsrt}
+\bibliography{references}
+\endgroup
+\clearpage
+\appendix
+\input{sections/A-seeds}
+\clearpage
+\input{sections/B-heatmaps}
+\clearpage
+\input{sections/C-controls}
+\end{document}

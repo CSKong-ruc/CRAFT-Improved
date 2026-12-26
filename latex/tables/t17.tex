@@ -1,0 +1,19 @@
+\begin{table}[H]
+\caption{两种负例数与两种权重规则的交叉对照}\label{tab:17}
+\centering\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+\textbf{组合} & \textbf{1 负例固定} & \textbf{1 负例选权} & \textbf{32 负例固定} & \textbf{32 负例选权} \\
+\midrule
+A & 0.629283 & 0.638811 & 0.631731 & 0.641304 \\
+\rowcolor{Soft}
+AB & 0.630569 & 0.640033 & 0.633024 & 0.642484 \\
+AC & 0.630949 & 0.639543 & 0.633465 & 0.641948 \\
+\rowcolor{Light}
+ABC & 0.631374 & 0.639741 & 0.633944 & 0.642216 \\
+\bottomrule
+\end{tabular*}
+\note{四个数据集的等权平均测试 MRR。选权只改变 $\alpha$。未启用结构分的四组不受结构网络训练方式影响，结果见表~\ref{tab:5}。}
+\end{table}

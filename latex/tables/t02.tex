@@ -1,0 +1,19 @@
+\begin{table}[H]
+\caption{GraphHead 的 18 维历史特征}\label{tab:2}
+\centering\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\linewidth}{@{}P{.10\linewidth}P{.20\linewidth}Y@{}}
+\toprule
+\textbf{编号} & \textbf{特征类别} & \textbf{计算内容} \\
+\midrule
+1–8 & 候选活跃度 & 累计入度与出度、近 7 天和 90 天入度、距最近入边、最近活动及首次活动的天数、近 90 天入度占比。 \\
+\rowcolor{Soft}
+9–10 & 源节点状态 & 源节点历史总度数、距上次交互的天数。对一次查询的所有候选相同。 \\
+11–13 & 直接关系 & 源是否曾指向候选、候选是否曾指向源、距最近一次反向交互的天数。 \\
+\rowcolor{Soft}
+14–18 & 路径关系 & 路径匹配次数、匹配权重之和、最大权重、正向与反向两跳匹配次数。 \\
+\bottomrule
+\end{tabularx}
+\note{18 维是这次设计的特征集合。实验没有证明 18 是最优维数。}
+\end{table}

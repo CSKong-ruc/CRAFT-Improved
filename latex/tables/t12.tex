@@ -1,0 +1,19 @@
+\begin{table}[H]
+\caption{各方法的完整测试推理耗时（秒）}\label{tab:12}
+\centering\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+\textbf{数据集} & \textbf{特征准备} & \textbf{网络排名} & \textbf{单用合计} & \textbf{原版} & \textbf{直接相加} & \textbf{ABC} \\
+\midrule
+GoogleLocal & 1.72 & 0.21 & 1.93 & 1.39 & 2.57 & 2.58 \\
+\rowcolor{Soft}
+ML-20M & 11.33 & 0.62 & 11.96 & 3.34 & 13.23 & 13.29 \\
+YouTube & 13.32 & 1.12 & 14.44 & 10.16 & 19.10 & 19.21 \\
+\rowcolor{Soft}
+Flickr & 42.40 & 2.93 & 45.34 & 19.30 & 51.52 & 51.85 \\
+\bottomrule
+\end{tabular*}
+\note{完整测试推理秒数。纯 GraphHead 的特征准备由三个种子共享，单用合计按单次独立运行计一次准备。右侧三列来自此前共享推理的阶段计时。两次测量环境与批处理不同，适合比较开销量级。}
+\end{table}

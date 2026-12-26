@@ -1,0 +1,18 @@
+% 08-training   7　训练负例与收敛过程
+
+\section{训练负例与收敛过程}
+
+每个数据集在训练段后半部分抽取 65,536 条相同查询，比较每个正例搭配 1 个或 32 个负例。两组都用交叉熵训练 12 轮，批量大小为 512，Adam 学习率为 0.003。测试始终为 1 正 100 负。
+
+\input{tables/t09}
+
+增加负例后，纯 GraphHead 平均提高 0.005864。融合后提升缩小到 0.002480。更多负例有帮助，但只用 1 个负例时，图特征仍能提供有效的排序信号。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\linewidth]{figures/GraphHead.png}
+\caption{GraphHead 的训练损失与验证表现}\label{fig:GraphHead}
+\note{第一行是原训练日志。原实验没有保留前 11 轮权重，后两行来自同配置 GPU 复跑。验证使用 16,384 条固定查询，曲线只用于观察训练过程，没有据此更换测试权重。}
+\end{figure}
+
+固定 $\alpha$ = 1 和 $\lambda$ = 0.25 时，单负例版三项全开为 0.631374，32 负例版为 0.633944。训练负例从训练节点池抽取，GraphHead 还排除同源同刻的全部真目标。

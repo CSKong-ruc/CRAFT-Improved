@@ -1,0 +1,31 @@
+\begin{table}[H]
+\caption{验证集锁定的参数及完整测试结果}\label{tab:10}
+\centering\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+\textbf{数据集} & \textbf{种子} & \textbf{$\alpha$} & \textbf{$\lambda$} & \textbf{混合} & \textbf{验证 MRR} & \textbf{测试 MRR} & \textbf{较旧网格} \\
+\midrule
+GoogleLocal & 0 & 1 & 0.5 & 关 & 0.706149 & 0.679547 & +0.000562 \\
+\rowcolor{Soft}
+GoogleLocal & 1 & 1 & 0.5 & 开 & 0.709443 & 0.681877 & +0.000000 \\
+GoogleLocal & 2 & 1 & 0.5 & 开 & 0.710538 & 0.679538 & +0.000000 \\
+\rowcolor{Soft}
+ML-20M & 0 & 0.5 & 0.05 & 开 & 0.514422 & 0.454933 & +0.000000 \\
+ML-20M & 1 & 0.5 & 0.05 & 开 & 0.514532 & 0.455879 & +0.000000 \\
+\rowcolor{Soft}
+ML-20M & 2 & 0.75 & 0.05 & 开 & 0.512351 & 0.456381 & +0.000000 \\
+YouTube & 0 & 2 & 0 & 开 & 0.763454 & 0.695064 & +0.000000 \\
+\rowcolor{Soft}
+YouTube & 1 & 2 & 0.01 & 开 & 0.764836 & 0.693653 & $-$0.000024 \\
+YouTube & 2 & 4 & 0 & 开 & 0.761621 & 0.700477 & +0.001304 \\
+\rowcolor{Soft}
+Flickr & 0 & 2 & 0.01 & 开 & 0.767815 & 0.746977 & $-$0.000036 \\
+Flickr & 1 & 2 & 0.25 & 关 & 0.768543 & 0.745518 & +0.000000 \\
+\rowcolor{Soft}
+Flickr & 2 & 2 & 0.25 & 开 & 0.768904 & 0.747299 & +0.000000 \\
+\bottomrule
+\end{tabular*}
+\note{末列为本次 176 组网格与上一次 216 组网格锁参后的测试差值。两套参数取值有交集，各自也包含对方没有的取值。}
+\end{table}

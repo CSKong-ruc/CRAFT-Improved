@@ -1,0 +1,21 @@
+\begin{table}[H]
+\caption{基线、独立打分与直接融合的均值和样本标准差}\label{tab:15}
+\centering\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+\textbf{数据集} & \textbf{CRAFT} & \textbf{GraphHead} & \textbf{直接相加} \\
+\midrule
+GoogleLocal & 0.62988 $\pm$ 0.00248 & 0.54554 $\pm$ 0.00051 & 0.67142 $\pm$ 0.00173 \\
+\rowcolor{Soft}
+ML-20M & 0.36918 $\pm$ 0.00120 & 0.32785 $\pm$ 0.01214 & 0.44950 $\pm$ 0.00224 \\
+YouTube & 0.59330 $\pm$ 0.00056 & 0.67368 $\pm$ 0.00072 & 0.67268 $\pm$ 0.00146 \\
+\rowcolor{Soft}
+Flickr & 0.63705 $\pm$ 0.00202 & 0.72306 $\pm$ 0.00091 & 0.73332 $\pm$ 0.00052 \\
+\rowcolor{Light}
+\textbf{平均} & \textbf{0.55735 $\pm$ 0.00038} & \textbf{0.56753 $\pm$ 0.00310} & \textbf{0.63173 $\pm$ 0.00067} \\
+\bottomrule
+\end{tabular*}
+\note{均值 $\pm$ 样本标准差。最后一行先对同一种子的四个数据集等权平均，再计算三个种子的统计量。}
+\end{table}

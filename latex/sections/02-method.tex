@@ -1,0 +1,27 @@
+% 方法与评分公式
+\section{方法}
+\subsection{预测目标与时间边界}
+
+给定源节点 $u$、时刻 $t$ 和含 1 个真实目标与 100 个负例的集合 $\mathcal C$，模型对每个候选 $v$ 打分并降序排列。输入不包含候选列号。可见历史为
+\begin{equation}
+\mathcal H_{<t}=\{(u_i,v_i,t_i)\mid t_i<t\}.
+\end{equation}
+按时间索引截断历史，保证先预测、后更新。同一时刻的交互互不可见，已经发生的测试交互可用于后续预测。
+
+\subsection{冻结主干，融合序列分和结构分}
+
+CRAFT 根据近期交互序列及候选最近活跃时间计算序列分。GraphHead 用历史图特征 $x_{u,v,t}$ 计算结构分。两路按相同候选顺序相加，
+\begin{equation}
+s(u,v,t)=s_{\mathrm{CRAFT}}(u,v,t;B,\lambda)+\alpha\,g_{\theta}(x_{u,v,t}).
+\end{equation}
+$B$ 为采样开关，$\lambda$ 控制衰减。$\alpha=0$ 关闭结构分，$\alpha=1$ 直接相加。独立评测 GraphHead 时跳过主干，仅按 $g_\theta$ 排序。
+
+\subsection{各模块的作用}
+\input{tables/t01}
+
+设 $a_i$ 为原始注意力分数，$\Delta_i$ 为交互距今的天数，$\mathcal I$ 为有效记录集合。归一化后的权重为
+\begin{equation}
+ w_i=\frac{\exp(a_i)(1+\Delta_i)^{-\lambda}}
+ {\sum_{j\in\mathcal I}\exp(a_j)(1+\Delta_j)^{-\lambda}}.
+\end{equation}
+混合采样保留更多早期交互，衰减则降低这些交互的权重。两者可能相互抵消，因此分别测试单开、同时开启和全关。

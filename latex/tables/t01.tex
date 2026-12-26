@@ -1,0 +1,17 @@
+\begin{table}[H]
+\caption{三个模块的设计动机与实现}\label{tab:1}
+\centering\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\linewidth}{@{}P{.19\linewidth}P{.29\linewidth}Y@{}}
+\toprule
+\textbf{模块} & \textbf{动机} & \textbf{具体做法} \\
+\midrule
+A　结构打分 & 近期序列未直接列出路径与反向关系。 & 从历史图提取 18 维特征，逐候选打分，训练时不更新主干。 \\
+\rowcolor{Soft}
+B　混合采样 & 固定窗口可能遗漏远期偏好。 & 窗口长度为 L。保留最近约 2/3 的记录，早期按事件序号等分，每段取中点。 \\
+C　时间衰减 & 相邻两次交互可能只隔几分钟，也可能相隔数月。 & 在注意力归一化前，从每条历史的注意力分数中减去 $\lambda\ln(1+\Delta t_{\rm days})$。 \\
+\bottomrule
+\end{tabularx}
+\note{B 从早期选取 $\lfloor L/3\rfloor$ 条记录。历史不足一个窗口时保留全部。C 按秒计算真实时间差后换算成天，$\lambda$ = 0 时恢复原始注意力。}
+\end{table}

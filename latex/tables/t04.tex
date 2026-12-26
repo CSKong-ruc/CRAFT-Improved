@@ -1,0 +1,21 @@
+\begin{table}[H]
+\caption{各方法的完整测试 MRR}\label{tab:4}
+\centering\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+\textbf{数据集} & \textbf{原版} & \textbf{仅结构分} & \textbf{直接相加} & \textbf{固定三项} & \textbf{验证选优} \\
+\midrule
+GoogleLocal & 0.629882 & 0.545544 & 0.671423 & 0.677712 & 0.680321 \\
+\rowcolor{Soft}
+ML-20M & 0.369179 & 0.327847 & 0.449500 & 0.451000 & 0.455731 \\
+YouTube & 0.593299 & 0.673681 & 0.672677 & 0.673067 & 0.696398 \\
+\rowcolor{Soft}
+Flickr & 0.637045 & 0.723060 & 0.733324 & 0.733996 & 0.746598 \\
+\rowcolor{Light}
+\textbf{平均} & \textbf{0.557351} & \textbf{0.567533} & \textbf{0.631731} & \textbf{0.633944} & \textbf{0.644762} \\
+\bottomrule
+\end{tabular*}
+\note{仅结构分完全关闭 CRAFT。直接相加只在原版上加入 A。固定三项取 $\alpha$ = 1、$\lambda$ = 0.25，并启用 B。验证选优来自 176 组网格。}
+\end{table}

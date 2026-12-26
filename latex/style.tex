@@ -1,0 +1,35 @@
+% 使用 TeX Live 自带字体。无需上传操作系统字体。
+\usepackage[margin=23mm,top=23mm,bottom=23mm,headheight=16pt,headsep=8pt]{geometry}
+\usepackage{fontspec,amsmath,amssymb,graphicx,booktabs,array,tabularx}
+\usepackage[table]{xcolor}
+\usepackage{caption,float,fancyhdr}
+\usepackage[unicode,colorlinks=true]{hyperref}
+\setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\definecolor{Ink}{HTML}{193F55}
+\definecolor{Teal}{HTML}{075E64}
+\definecolor{Light}{HTML}{E2F1EF}
+\definecolor{Soft}{HTML}{F2F6F8}
+\definecolor{Loss}{HTML}{FBEAE0}
+\definecolor{Warm}{HTML}{913B0A}
+\hypersetup{linkcolor=Ink,citecolor=Teal,urlcolor=Teal}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{Ink}CRAFT-Improved}
+\fancyhead[R]{\small\color{Ink}时序图交互预测}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\ctexset{
+ section={format=\raggedright\bfseries\zihao{3}\color{Ink},beforeskip=10pt,afterskip=6pt},
+ subsection={format=\raggedright\bfseries\zihao{4},beforeskip=9pt,afterskip=4pt},
+ subsubsection={format=\raggedright\bfseries\zihao{-4}\color{Ink},beforeskip=7pt,afterskip=3pt}
+}
+\captionsetup{font=small,labelfont=bf,skip=4pt}
+\setlength{\intextsep}{8pt}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\note}[1]{\par\vspace{2pt}{\small\raggedright\noindent\color{Ink}#1\par}}
+\newcommand{\highlight}[1]{\cellcolor{Teal}\textcolor{white}{\bfseries #1}}
+\newcommand{\negative}[1]{\cellcolor{Loss}\textcolor{Warm}{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}

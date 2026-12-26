@@ -1,0 +1,19 @@
+% 09-sensitivity   8　超参数敏感性
+
+\section{超参数敏感性}
+
+关闭混合采样，在同一验证子集上每次只改变一个参数。横轴按实验档位排列。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.93\linewidth]{figures/alpha.png}
+\caption{融合权重对验证 MRR 的影响}\label{fig:alpha}
+\note{固定 $\lambda$ = 0。三个数据集在 $\alpha$ = 2 时最高，ML-20M 在 0.75 时最高，但它和 0.5 只差 0.000031。$\alpha$ 反映两路分数的相对尺度，不能直接当作贡献比例。}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.93\linewidth]{figures/lambda.png}
+\caption{时间衰减对验证 MRR 的影响}\label{fig:lambda}
+\note{固定 $\alpha$ = 0。GoogleLocal 的峰值为 $\lambda$ = 0.5，ML-20M 和 Flickr 为 0.05，YouTube 为 0。$\lambda$ 增至 2 时四组都低于关闭衰减的结果。}
+\end{figure}

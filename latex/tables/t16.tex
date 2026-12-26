@@ -1,0 +1,21 @@
+\begin{table}[H]
+\caption{固定三项与联合选优的均值和样本标准差}\label{tab:16}
+\centering\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+\textbf{数据集} & \textbf{固定三项 MRR} & \textbf{验证选优后测试 MRR} & \textbf{选优后相对原版增量} \\
+\midrule
+GoogleLocal & 0.67771 $\pm$ 0.00170 & 0.68032 $\pm$ 0.00135 & 0.05044 $\pm$ 0.00117 \\
+\rowcolor{Soft}
+ML-20M & 0.45100 $\pm$ 0.00131 & 0.45573 $\pm$ 0.00074 & 0.08655 $\pm$ 0.00143 \\
+YouTube & 0.67307 $\pm$ 0.00146 & 0.69640 $\pm$ 0.00360 & 0.10310 $\pm$ 0.00314 \\
+\rowcolor{Soft}
+Flickr & 0.73400 $\pm$ 0.00067 & 0.74660 $\pm$ 0.00095 & 0.10955 $\pm$ 0.00122 \\
+\rowcolor{Light}
+\textbf{平均} & \textbf{0.63394 $\pm$ 0.00054} & \textbf{0.64476 $\pm$ 0.00101} & \textbf{0.08741 $\pm$ 0.00110} \\
+\bottomrule
+\end{tabular*}
+\note{固定三项、验证选优以及配对增量均取三个种子的均值和样本标准差。}
+\end{table}

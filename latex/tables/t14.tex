@@ -1,0 +1,31 @@
+\begin{table}[H]
+\caption{逐种子完整测试结果}\label{tab:14}
+\centering\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+\textbf{数据集} & \textbf{种子} & \textbf{查询数} & \textbf{CRAFT} & \textbf{GraphHead} & \textbf{直接相加} \\
+\midrule
+GoogleLocal & 0 & 43,546 & 0.628892 & 0.545159 & 0.670316 \\
+\rowcolor{Soft}
+GoogleLocal & 1 & 43,546 & 0.632705 & 0.545355 & 0.673417 \\
+GoogleLocal & 2 & 43,546 & 0.628050 & 0.546119 & 0.670536 \\
+\rowcolor{Soft}
+ML-20M & 0 & 129,291 & 0.368764 & 0.317711 & 0.447016 \\
+ML-20M & 1 & 129,291 & 0.370530 & 0.324523 & 0.450115 \\
+\rowcolor{Soft}
+ML-20M & 2 & 129,291 & 0.368242 & 0.341308 & 0.451369 \\
+YouTube & 0 & 232,865 & 0.593454 & 0.673892 & 0.674235 \\
+\rowcolor{Soft}
+YouTube & 1 & 232,865 & 0.592675 & 0.672877 & 0.672453 \\
+YouTube & 2 & 232,865 & 0.593767 & 0.674275 & 0.671342 \\
+\rowcolor{Soft}
+Flickr & 0 & 609,679 & 0.636878 & 0.724111 & 0.732735 \\
+Flickr & 1 & 609,679 & 0.635110 & 0.722534 & 0.733688 \\
+\rowcolor{Soft}
+Flickr & 2 & 609,679 & 0.639148 & 0.722534 & 0.733551 \\
+\bottomrule
+\end{tabular*}
+\note{种子 0、1、2。单用 GraphHead 时不调用 CRAFT。直接相加使用原版序列采样和 $\alpha$ = 1，不附加时间衰减。}
+\end{table}

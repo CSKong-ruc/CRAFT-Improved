@@ -1,0 +1,19 @@
+\begin{table}[H]
+\caption{数据集、主干配置及复现结果}\label{tab:3}
+\centering\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+\textbf{数据集} & \textbf{图类型} & \textbf{窗口长度} & \textbf{主干层数} & \textbf{测试查询} & \textbf{论文 MRR} & \textbf{复现 MRR} \\
+\midrule
+GoogleLocal & 二部图 & 60 & 2 & 43,546 & 0.6235 & 0.629882 \\
+\rowcolor{Soft}
+ML-20M & 二部图 & 60 & 1 & 129,291 & 0.3591 & 0.369179 \\
+YouTube & 社交图 & 90 & 2 & 232,865 & 0.5892 & 0.593299 \\
+\rowcolor{Soft}
+Flickr & 社交图 & 90 & 1 & 609,679 & 0.6234 & 0.637045 \\
+\bottomrule
+\end{tabular*}
+\note{论文参照值取自项目 baseline-results.csv 的 paper\_mrr 列。下文统一以同一环境下的复现值为基线。每个种子共 1,015,381 条完整测试查询。}
+\end{table}

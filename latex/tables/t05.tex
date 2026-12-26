@@ -1,0 +1,25 @@
+\begin{table}[H]
+\caption{八组全因子消融的测试 MRR}\label{tab:5}
+\centering\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+\textbf{实验组} & \textbf{GoogleLocal} & \textbf{ML-20M} & \textbf{YouTube} & \textbf{Flickr} & \textbf{平均} & \textbf{较原版} \\
+\midrule
+原版 & 0.629882 & 0.369179 & 0.593299 & 0.637045 & 0.557351 & +0.000000 \\
+\rowcolor{Soft}
+A & 0.671423 & 0.449500 & 0.672677 & 0.733324 & 0.631731 & +0.074380 \\
+B & 0.630068 & 0.368555 & 0.595209 & 0.637554 & 0.557846 & +0.000495 \\
+\rowcolor{Soft}
+C & 0.638108 & 0.366401 & 0.590765 & 0.634688 & 0.557490 & +0.000139 \\
+AB & 0.671643 & 0.452053 & 0.674564 & 0.733836 & 0.633024 & +0.075673 \\
+\rowcolor{Soft}
+AC & 0.677605 & 0.450613 & 0.671940 & 0.733701 & 0.633465 & +0.076113 \\
+BC & 0.638366 & 0.365062 & 0.591221 & 0.633461 & 0.557027 & $-$0.000324 \\
+\rowcolor{Light}
+ABC & 0.677712 & 0.451000 & 0.673067 & 0.733996 & 0.633944 & +0.076592 \\
+\bottomrule
+\end{tabular*}
+\note{每组均为完整测试 MRR。A 对应表~\ref{tab:4} 的直接相加。八组都保留 CRAFT 主干。}
+\end{table}

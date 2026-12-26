@@ -1,0 +1,19 @@
+\begin{table}[H]
+\caption{历史训练时间与进程级显存峰值}\label{tab:13}
+\centering\small
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+\textbf{数据集} & \textbf{主干训练 h} & \textbf{特征提取 s} & \textbf{MLP 训练 s} & \textbf{训练峰值} & \textbf{融合峰值} \\
+\midrule
+GoogleLocal & 4.04 & 1.00 & 2.18 & 408.0 & 635.3 \\
+\rowcolor{Soft}
+ML-20M & 16.17 & 3.98 & 2.07 & 408.0 & 510.7 \\
+YouTube & 1.39 & 3.20 & 2.09 & 408.0 & 733.3 \\
+\rowcolor{Soft}
+Flickr & 2.53 & 4.68 & 2.17 & 408.0 & 646.0 \\
+\bottomrule
+\end{tabular*}
+\note{峰值单位为 MiB。训练峰值来自 GraphHead 训练日志，融合峰值为直接相加时共享进程相关阶段的采样值。独立打分实验没有单独记录峰值。本次分析复用已有权重，未重新训练。}
+\end{table}
