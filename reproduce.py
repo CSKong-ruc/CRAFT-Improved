@@ -40,6 +40,8 @@ def parse_args():
     parser.add_argument("--limit-test", type=int, default=0, help="Smoke test: limit test queries")
     parser.add_argument("--device", choices=("cuda", "cpu"), default="cuda")
     parser.add_argument("--log-every", type=int, default=100)
+    parser.add_argument("--resume-every", type=int, default=0,
+                        help="Save and resume local training snapshots every N epochs (0 disables)")
     config_names = (
         "neighbors", "layers", "batch_size", "embedding_size",
         "hidden_dropout", "attention_dropout", "embedding_dropout",
@@ -54,7 +56,7 @@ def parse_args():
     for name in ("epochs", "patience", "eval_batch_size", "log_every", *config_names[:4]):
         if getattr(args, name) <= 0:
             parser.error(f"{name} must be positive")
-    for name in ("limit_train", "limit_val", "limit_test", "seed", "validation_negative_seed"):
+    for name in ("limit_train", "limit_val", "limit_test", "seed", "validation_negative_seed", "resume_every"):
         if getattr(args, name) < 0:
             parser.error(f"{name} must be nonnegative")
     if args.embedding_size % 2:
@@ -264,7 +266,12 @@ def main():
     args.output.mkdir(parents=True, exist_ok=True)
     checkpoint = args.output / "best.pkl"
     progress_path = args.output / "epochs.jsonl"
-    if checkpoint.exists() or progress_path.exists() or (args.output / "metrics.json").exists():
+    resume = args.output / "resume.pkl"
+    restoring = bool(args.resume_every and resume.is_file())
+    config = {key: str(value) if isinstance(value, Path) else value for key, value in vars(args).items()}
+    if (args.output / "metrics.json").exists() or (
+        not restoring and (checkpoint.exists() or progress_path.exists() or resume.exists())
+    ):
         raise FileExistsError(f"Use a fresh run directory: {args.output}")
 
     def inputs(rows, negatives):
@@ -316,7 +323,16 @@ def main():
         model.set_min_idx(int(src.min()), dst_min)
         optimizer = jt.nn.Adam(list(model.parameters()), lr=args.lr)
         best_mrr, best_epoch, total_train = -1.0, 0, 0.0
-        for epoch in range(1, args.epochs + 1):
+        resumed_epoch = 0
+        if args.resume_every:
+            from training_checkpoint import restore_snapshot, snapshot
+            if restoring:
+                resumed_epoch, best_mrr, best_epoch, total_train = restore_snapshot(
+                    jt, args.output, config, model, optimizer, rng, gpu_memory,
+                )
+        for epoch in range(resumed_epoch + 1, args.epochs + 1):
+            if epoch - 1 - best_epoch >= args.patience:
+                break
             model.train()
             rows = rng.permutation(train)
             weighted_loss = 0.0
@@ -349,14 +365,18 @@ def main():
             with progress_path.open("a", encoding="utf-8") as stream:
                 stream.write(json.dumps(progress) + "\n")
             print(json.dumps(progress), flush=True)
-            if epoch - best_epoch >= args.patience:
+            stopping = epoch - best_epoch >= args.patience
+            if args.resume_every and (epoch % args.resume_every == 0 or stopping or epoch == args.epochs):
+                snapshot(jt, args.output, config, model, optimizer, rng, gpu_memory.peak_mib)
+            if stopping:
                 break
 
         model.load_state_dict(jt.load(str(checkpoint)))
         test_mrr, test_seconds = evaluate(test, test_neg, "test")
 
     result = {
-        "config": {key: str(value) if isinstance(value, Path) else value for key, value in vars(args).items()},
+        "config": config,
+        "resumed_epoch": resumed_epoch,
         "framework": "Jittor/JittorGeometric",
         "jittor_version": jt.__version__,
         "official_split_counts": dict(zip(("train", "validation", "test"), official_counts)),

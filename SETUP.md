@@ -1,4 +1,6 @@
-# 从训练 CRAFT 到复测改进模型
+# 手工安装、训练主干与复测原 36 组网格
+
+**复现完整报告请先看[从零复现](REPRODUCE.md)。** 新入口为 `bash run-experiments.sh --setup full`。本页保留低层命令。第 4–6 节按旧 Joint36 选参，不能用于复现主表 Joint176。
 
 **仓库包含结构打分网络 GraphHead 的权重和融合配置，未附带 CRAFT 主干权重。** 第一次运行建议先跑通 GoogleLocal 的种子 0。主干只需训练一次，单负例和 32 负例两组都能复用。
 
@@ -6,7 +8,7 @@
 |---|---|
 | 从零开始跑通一组 | 准备环境和数据 → [训练 CRAFT](#3-训练-craft-主干) → [加载已有 GraphHead](#4-接入已有的-graphhead) |
 | 已有配套主干，想重新训练打分网络 | 先检查第 3 节的两个文件，再按[第 5 节](#5-重新训练-graphhead)操作 |
-| 重跑四个数据集、三个种子 | 完成第 1、2 节后直接执行[第 6 节](#6-复现全部数据集和种子) |
+| 重跑四个数据集、三个种子 | 完成第 1、2 节后直接执行[第 6 节](#6-复现原-36-组网格的全部数据集和种子) |
 | 只想查看原实验分数 | 阅读[测试结果](improved/RESULTS.md)和[负例数量对照](improved/NEGATIVES.md)，无需训练 |
 
 首次下载项目时执行以下命令。后续命令均在仓库根目录、同一个 Bash 终端中运行。
@@ -85,7 +87,7 @@ env/bin/python -c 'import json; m=json.load(open("runs/GoogleLocal-seed0/metrics
 ```
 
 - `best.pkl` 保存验证集表现最好的 CRAFT 参数。`metrics.json` 包含建模配置、最佳轮次和基线测试 MRR。仓库中的汇总 CSV 无法替代这两个文件。
-- 改进程序固定从 `runs/<数据集>-seed<编号>/` 加载主干。训练脚本遇到非空的 `metrics.json` 会跳过该组，即使 `best.pkl` 已缺失。若已有目录缺少完整记录，重试结果可能写入带 `-retry-时间戳` 的目录。先备份原目录，核实完整运行的两个文件，再将它们一起放回标准路径。不要混用不同次训练的文件。
+- 旧程序从 `runs/<数据集>-seed<编号>/` 加载主干。`run-suite.sh` 复用前会检查配套权重和配置。若目录残缺或不匹配，脚本停止并保留原文件。请先备份并移开旧目录，再重试。需要训练中断恢复时使用新入口。
 - 若绕过脚本直接运行 `reproduce.py`，需显式传入 `--epochs 200 --patience 15` 才能匹配这里的设置。带 `--limit-train`、`--limit-val` 或 `--limit-test` 的非零限制只适合小规模调试，正式评测会拒绝这类基线。
 
 ## 4. 接入已有的 GraphHead
@@ -130,7 +132,7 @@ env/bin/python improved/summarize.py "$r"
 bash run-python.sh improved/predict.py --dataset GoogleLocal --seed 0 --root "$r" --test
 ```
 
-## 6. 复现全部数据集和种子
+## 6. 复现原 36 组网格的全部数据集和种子
 
 先备齐第 2 节的四个数据集。根目录的 `run-suite.sh` 负责训练 12 个主干。确认每组都已完成后，再运行 `improved/run_suite.sh` 训练和评测两种结构网络。整套实验共用这 12 个主干。两组改进实验的输出目录必须尚未存在。
 

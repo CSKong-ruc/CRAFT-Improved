@@ -37,6 +37,7 @@ __pycache__/
 /improved/sensitivity/factorial/matrix.html
 /improved/course_replay.*/
 /replay-output/
+/.upstream.*/
 
 # Build products for the editable report
 /latex/*.aux

@@ -1,5 +1,7 @@
 # CRAFT 完整消融与超参数敏感性实验
 
+**新实验请使用[从零复现](../../REPRODUCE.md)。** 本页保留旧版代码与归档复核说明。新入口可以从新权重重算所有配置，无需原实验的验证记录或测试分数。
+
 阅读 [REPORT.md](REPORT.md)。课堂展示可直接用 [八组消融表](figures/ablation.svg)、[α 曲线](figures/alpha.svg)、[λ 曲线](figures/lambda.svg)、[原版采样热力图](figures/heatmap_recent.svg) 与 [混合采样热力图](figures/heatmap_mix.svg)。另有各数据集两种采样模式并排展示的热力图。仓库保留 SVG。下方命令可以生成离线 HTML、完整 JSON 和 4K PNG。
 
 ## 实验约定

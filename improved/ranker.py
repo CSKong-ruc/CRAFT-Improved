@@ -65,8 +65,8 @@ def _sample_candidates(rng, pool, targets, other_positives, train_negatives=TRAI
     return candidates
 
 
-def train_examples(data, count, seed=TRAIN_QUERY_SEED, train_negatives=TRAIN_NEGATIVES):
-    """固定训练查询和候选，便于不同模型种子复用同一批样本。"""
+def training_candidates(data, count, seed=TRAIN_QUERY_SEED, train_negatives=TRAIN_NEGATIVES):
+    """抽取配对训练样本。保留源、时间和候选，便于核对两种负例实验。"""
     rng = np.random.default_rng(seed)
     train_rows = data.groups[0]
     pool = _candidate_pool(data, train_rows)
@@ -81,6 +81,12 @@ def train_examples(data, count, seed=TRAIN_QUERY_SEED, train_negatives=TRAIN_NEG
     candidates = _sample_candidates(
         rng, pool, data.dst[rows], other_positives, train_negatives=train_negatives,
     )
+    return sources, times, candidates
+
+
+def train_examples(data, count, seed=TRAIN_QUERY_SEED, train_negatives=TRAIN_NEGATIVES):
+    """固定训练查询和候选，便于不同模型种子复用同一批样本。"""
+    sources, times, candidates = training_candidates(data, count, seed, train_negatives)
     features, _ = data.index.extract(sources, times, candidates)
     if not np.isfinite(features).all():
         raise RuntimeError("Non-finite training features")
@@ -109,8 +115,8 @@ def _train_epoch(network, optimizer, features, rng):
     return float(loss_sum / len(features))
 
 
-def fit(x, seed, path, epochs=TRAIN_EPOCHS):
-    """训练并保存结构网络，返回推理模式的模型、训练秒数和各轮损失。"""
+def fit(x, seed, path, epochs=TRAIN_EPOCHS, *, snapshots=None):
+    """训练并保存网络。可选列表 snapshots 用于在训练结束后评估每轮参数。"""
     jt.sync_all()
     start = perf_counter()
     np.random.seed(seed)
@@ -126,6 +132,8 @@ def fit(x, seed, path, epochs=TRAIN_EPOCHS):
         if not np.isfinite(mean_loss):
             raise RuntimeError("Non-finite training loss")
         losses.append(mean_loss)
+        if snapshots is not None:
+            snapshots.append({k: v.numpy().copy() for k, v in network.state_dict().items()})
 
     # 等待 GPU 完成后停止计时，训练时间不含保存权重的耗时。
     jt.sync_all()

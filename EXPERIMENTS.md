@@ -6,10 +6,11 @@
 
 | 目标 | 需要的输入 | 入口 |
 |---|---|---|
+| 从原始数据复现报告中的所有实验 | Linux、Python 3.12、CUDA、GPU | [自动安装与全流程](REPRODUCE.md)，`bash run-experiments.sh --setup full` |
 | 核对已发布的表格 | 仓库与 Python 3.12 标准库 | `python verify_results.py` |
 | 重做 18 维特征干预 | 原始数据、Jittor 环境和仓库内的 GraphHead 权重 | 下文独立推理 |
 | 训练 CRAFT 并接入结构分支 | JittorGeometric、数据、GPU | [按步骤训练](SETUP.md) |
-| 重建 176 组网格及图表 | 离线统计只需已发布记录。恢复原实验的缺失格子还需要哈希一致的主干 | [网格复核](improved/course_full/README.md) |
+| 核验历史 176 组记录及图表 | 离线统计只需已发布记录。恢复原实验的缺失格子还需要哈希一致的主干 | [网格复核](improved/course_full/README.md) |
 | 复跑逐轮验证 | 训练环境与数据 | [训练曲线](improved/training_curves/README.md) |
 
 ## 先分清实验组
@@ -54,4 +55,4 @@ env/bin/python improved/graph_only/analysis.py --records replay-output/graph-onl
 | [原始消融](improved/sensitivity/factorial/RESULTS.md) | 固定权重与旧验证权重的交叉对照，保留旧编号 |
 | [训练与验证](improved/training_curves/epochs.csv) | 144 行，原始训练损失和复跑验证结果分列 |
 
-锁定记录与具体权重对应。若训练了新的主干，请在新目录重新执行验证和测试，不能把旧网格中的分数与新权重的分数拼接。公开仓库不包含数据集、主干权重、服务器日志或本地环境目录。
+锁定记录与具体权重对应。若训练了新的主干，请用 [新实验入口](REPRODUCE.md) 在新目录重新执行验证和测试，不能把旧网格中的分数与新权重的分数拼接。公开仓库不包含数据集、主干权重、服务器日志或本地环境目录。

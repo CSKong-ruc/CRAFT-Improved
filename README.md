@@ -4,6 +4,31 @@
 
 [完整项目报告](REPORT.md)　[LaTeX / Overleaf 源码](latex/README.md)　[实验与复核指南](EXPERIMENTS.md)　[环境与训练](SETUP.md)　[代码导读](improved/README.md)
 
+## 从零复现
+
+[完整复现指南](REPRODUCE.md) 给出环境、命令、参数、断点恢复和报告各表的文件位置。需要 Linux、Python 3.12、G++、CUDA Toolkit 和单张 NVIDIA GPU。默认从原始数据训练 CRAFT 和两个 GraphHead，不需要原服务器或任何旧模型。现有报告和归档结果保持不变。
+
+```bash
+git clone https://github.com/CSKong-ruc/CRAFT-Improved.git
+cd CRAFT-Improved
+export CUDA_VISIBLE_DEVICES=0
+export CUDA_HOME=/usr/local/cuda-12.6  # 改为本机路径
+bash run-experiments.sh --setup smoke
+```
+
+先用 `smoke` 验证从训练到出表的完整流程。它使用小样本，分数不用于正式比较。已有环境后选下面的命令，直接跑全套也可以用 `bash run-experiments.sh --setup full`。
+
+| 目标 | 命令 |
+|---|---|
+| 只核对已发布的表格，无需 GPU | `python verify_results.py` |
+| 检查环境和四个数据集 | `bash run-experiments.sh check` |
+| 完整跑一个数据集和种子 | `bash run-experiments.sh single --dataset GoogleLocal --seed 0` |
+| 四个数据集、三个种子，重做报告实验 | `bash run-experiments.sh full` |
+
+完整报告生成在 `replay-output/full/summary/REPORT.md`。同一条命令可以续跑。原服务器 12 个主干累计训练约 72.41 小时，逐轮验证另用约 12.30 小时。若只核对代码，建议先用自检模式。
+
+**主表的验证选优结果为 Joint176，使用 32 个训练负例。** 新流程同时计算 36、216、176 三套验证网格，锁定参数后评测完整测试集，并生成八组消融、18 维特征干预、训练曲线和敏感性图。复训可能有随机波动。
+
 ## 主要结果
 
 完整测试集 MRR，取种子 0、1、2 的平均值。每条查询 1 个真实目标和 100 个相同的官方负例。各组只读取查询时刻之前的交互。
@@ -57,30 +82,11 @@
 
 保留原始注意力和采样方式、按旧验证网格单独选择 α 时，1 负例组和 32 负例组的平均 MRR 分别提升 0.08146 和 0.08395。两组测试时都需要为 101 个候选提取结构特征。例如，Flickr 上原版完整测试平均用时 18.66 秒，两种改进模型均约 52 秒。运行时间会受共享服务器负载影响。
 
-## 快速复现
+## 使用已有权重
 
-**复现融合模型时，先训练 CRAFT 主干。** 仓库提供 24 份结构打分网络（GraphHead）权重及其验证配置，未附带 CRAFT 主干权重。已有同一数据集、同一种子对应的 `best.pkl` 和 `metrics.json` 时可以复用。两种结构网络共用同一份主干。
+仓库提供两个版本共 24 份 GraphHead 权重，未发布主干。若已有配套的 `runs/`，执行 `bash run-experiments.sh single --backbones runs --published-heads --output replay-output/replay` 可从权重重新选参和测试。只想跑 GraphHead 可按[独立评分说明](EXPERIMENTS.md#独立推理与逐维干预)操作。
 
-先按 [SETUP.md](SETUP.md) 准备环境和数据。下面以 GoogleLocal、种子 0 为例，从仓库根目录运行。训练结束后再执行预测命令。
-
-```bash
-export CUDA_VISIBLE_DEVICES=0
-
-# 1. 训练并测试原版 CRAFT，结果写入 runs/GoogleLocal-seed0/
-CRAFT_SEEDS=0 bash run-suite.sh first GoogleLocal
-
-# 2. 加载主干，分别接入仓库中的 32 负例和单负例打分网络
-bash run-python.sh improved/predict.py --dataset GoogleLocal --seed 0 --root improved/exp01 --test
-bash run-python.sh improved/predict.py --dataset GoogleLocal --seed 0 --root improved/exp02-neg1 --test
-```
-
-以上两条预测命令沿用仓库中保存的融合参数。正式比较自己训练的主干时，建议[在验证集上重新选参](SETUP.md#4-接入已有的-graphhead)。也可以[重新训练结构分支](SETUP.md#5-重新训练-graphhead)或[复现全部数据集和种子](SETUP.md#6-复现全部数据集和种子)。
-
-仅查看已发布的结果时，下面的命令只依赖 Python 3 标准库，无需训练、GPU 或数据集。
-
-```bash
-python improved/compare_negatives.py improved/exp01 improved/exp02-neg1
-```
+原版 `predict.py --root improved/exp01 --test` 读取旧 Joint36 配置，四数据集历史平均为 0.643911。它与首页 Joint176 的 0.644762 属于不同选参规则。手工训练和旧版实验见 [SETUP.md](SETUP.md)。
 
 ## 参考与致谢
 

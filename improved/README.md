@@ -1,5 +1,7 @@
 # CRAFT 的时间注意力与图结构打分
 
+**新实验请使用[从零复现](../REPRODUCE.md)。** 本页保留旧版代码与归档复核说明。新入口可以从新权重重算所有配置，无需原实验的验证记录或测试分数。
+
 仓库保存了两组结构打分网络（GraphHead）及其验证配置，每组 12 份。**首次运行请先按[复现说明](../SETUP.md)准备数据和环境，训练对应的 CRAFT 主干。** 两种打分网络共用 `runs/<数据集>-seed<编号>/` 中的 `best.pkl` 和 `metrics.json`。
 
 已有 `craft-reproduction/` 项目时，也可以把本目录放到项目根目录，与 `reproduce.py`、`JittorGeometric/`、`run-python.sh`、`env/`、`data/` 和 `runs/` 放在同一级。
